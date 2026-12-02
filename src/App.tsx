@@ -122,7 +122,7 @@ export function App() {
           <a href="https://github.com/ncase" target="_blank" rel="noreferrer">
             Nicky Case
           </a>{' '}
-          的交互科普精神。
+          的互动科普精神，以及李笑来《通往财富自由之路》中《你到底有没有资本》的内容启发。
         </p>
         <p style={{ margin: '10px 0 0', fontSize: 12 }}>
           免责声明：本页面所有模拟曲线与参数仅用于科普金融与数学机制（参考历史宽基长期收益量级与通行两融 130% 维持担保比例规则），不构成任何具体投资建议。

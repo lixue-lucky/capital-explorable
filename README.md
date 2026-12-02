@@ -14,7 +14,7 @@
 
 读理财科普文章或听音频时，“看相对收益”“拿闲钱长期投资”“别加杠杆”听起来像大道理，听完点点头，转头就忘。
 
-受 [Explorable Explanations（可探索式解释）](https://explorabl.es/) 与 [Nicky Case](https://github.com/ncase) 的互动科普精神启发，我做了这个中文交互式科普实验——让你亲手调参数、亲手在暴跌里“手抖一次”，用几分钟的模拟体验换来长久的直觉记忆。
+受 [Explorable Explanations（可探索式解释）](https://explorabl.es/) 与 [Nicky Case](https://github.com/ncase) 的互动科普精神，以及李笑来《通往财富自由之路》中《你到底有没有资本》的内容启发，我做了这个中文交互式科普实验——让你亲手调参数、亲手在暴跌里“手抖一次”，用几分钟的模拟体验换来长久的直觉记忆。
 
 ---
 
@@ -99,6 +99,6 @@ npm run build
 ## 作者与致谢
 
 - **作者**：GitHub [@lixue-lucky](https://github.com/lixue-lucky) · 微信公众号：**李雪的成长笔记**
-- **灵感致谢**：[Explorable Explanations](https://explorabl.es/) 社区 & [Nicky Case](https://github.com/ncase)
+- **灵感致谢**：[Explorable Explanations](https://explorabl.es/) 社区、[Nicky Case](https://github.com/ncase)，以及李笑来《通往财富自由之路》中《你到底有没有资本》的内容启发
 
 > **免责声明**：本项目所有模拟曲线、比例与案例仅用于交互式科普与数学/风控机制演示，不构成任何具体投资建议。市场有风险，决策需结合自身实际情况独立判断。
