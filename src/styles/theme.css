@@ -99,27 +99,69 @@ body {
 .sound-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   font-family: inherit;
   color: var(--ink);
   background: var(--stage-bg);
-  border: 2px solid var(--ink-border);
+  border: 1.5px solid rgba(43, 40, 38, 0.35);
   border-radius: 999px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 1.5px 0 rgba(43, 40, 38, 0.22);
   cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.08s ease;
+}
+
+.sound-btn:hover {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--ink);
 }
 
 .sound-btn:active {
-  transform: translate(1.5px, 1.5px);
+  transform: translateY(1px);
   box-shadow: none;
 }
 
+.sound-btn .sound-icon {
+  color: var(--amber);
+  flex-shrink: 0;
+}
+
 .sound-btn.is-muted {
-  background: var(--paper-tint);
+  background: transparent;
+  border-style: dashed;
+  border-color: rgba(43, 40, 38, 0.28);
+  box-shadow: none;
   color: var(--ink-soft);
+}
+
+.sound-btn.is-muted .sound-icon {
+  color: var(--ink-soft);
+}
+
+.sound-btn.is-muted:hover {
+  background: var(--paper-tint);
+  border-color: rgba(43, 40, 38, 0.45);
+}
+
+.sound-wave-1 {
+  animation: wavePulse 1.8s ease-in-out infinite;
+}
+
+.sound-wave-2 {
+  animation: wavePulse 1.8s ease-in-out 0.3s infinite;
+}
+
+@keyframes wavePulse {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.38;
+  }
 }
 
 /* Center playable stage frame */
