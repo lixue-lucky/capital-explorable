@@ -14,7 +14,7 @@
 
 读理财科普文章或听音频时，“看相对收益”“拿闲钱长期投资”“别加杠杆”听起来像大道理，听完点点头，转头就忘。
 
-受 [Explorable Explanations（可探索式解释）](https://explorabl.es/) 与 [Nicky Case](https://github.com/ncase) 的互动科普精神启发，我做了这个 **100% 中文原创** 的交互实验——让你亲手调参数、亲手在暴跌里“手抖一次”，用几分钟的模拟体验换来长久的直觉记忆。
+受 [Explorable Explanations（可探索式解释）](https://explorabl.es/) 与 [Nicky Case](https://github.com/ncase) 的互动科普精神启发，我做了这个中文交互式科普实验——让你亲手调参数、亲手在暴跌里“手抖一次”，用几分钟的模拟体验换来长久的直觉记忆。
 
 ---
 

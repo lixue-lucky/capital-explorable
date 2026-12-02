@@ -278,7 +278,7 @@ export function Act5CapitalCard({ initialGuess }: Act5Props) {
 
     ctx.fillStyle = '#645D56';
     ctx.font = '19px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('原创交互科普 · GitHub @lixue-lucky · 微信公众号：李雪的成长笔记', cx + 44, footY + 50);
+    ctx.fillText('交互科普实验 · GitHub @lixue-lucky · 微信公众号：李雪的成长笔记', cx + 44, footY + 50);
     ctx.font = '16px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText('注：本卡片仅作科普备忘与自我约束，不构成任何投资建议。', cx + 44, footY + 82);
 

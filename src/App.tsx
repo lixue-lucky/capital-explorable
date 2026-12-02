@@ -82,7 +82,7 @@ export function App() {
 
       {/* Hero */}
       <div className="hero">
-        <span className="hero-badge">Explorable Explanation · 中文原创交互实验 v1.1</span>
+        <span className="hero-badge">Explorable Explanation · 中文交互科普实验 v1.1</span>
         <h1>钱 ≠ 资本：一个关于本金、时间与认知的交互实验</h1>
         <p className="hero-sub">
           不说教，也不画饼。用 6 分钟亲手调滑块、体验 130% 强平红线与暴跌心态考验，看看一堆普通人的钱，到底是怎么进化成“资本”的。
