@@ -1,4 +1,4 @@
-// Expressive Nicky-Case-inspired hand-drawn SVG character cast
+// Unified Evolution-of-Trust-inspired minimalist rounded cast with signature headpieces
 
 export type CharId = 'hero' | 'spark' | 'muscle' | 'fox' | 'turtle';
 export type CharMood = 'idle' | 'happy' | 'sweat' | 'panic' | 'busted' | 'shield';
@@ -22,89 +22,126 @@ export const CHARACTER_META: Record<
   }
 > = {
   spark: {
-    name: '急躁火苗',
+    name: '倒计时先生',
     role: '短期急用钱',
     color: '#D6453A',
     softBg: '#FDECEA',
-    quote: '“18 个月后就要付首付！跌一点点我就心慌，到期必须全部拿出来！”',
-    rule: '第 18 个月强制清仓，无论当时涨跌',
+    quote: '“18 个月后就要交首付！跌一点点我就心跳加速，到期必须全取出来！”',
+    rule: '第 18 个月闹钟一响强制清仓，无论当时涨跌',
   },
   muscle: {
-    name: '钢丝大壮',
+    name: '钢丝赌神',
     role: '2 倍融资杠杆',
     color: '#3B6FA0',
     softBg: '#E9F1F8',
-    quote: '“借一倍钱，涨起来双倍快乐！……只要脚下这根 130% 钢丝别断就行！”',
+    quote: '“借一倍钱，涨起来双倍爽！……只要脚下这根 130% 钢丝别断就行！”',
     rule: '借入 1 倍资金（年息 7.5%），维持担保比例 ≤130% 立刻爆仓',
   },
   fox: {
-    name: '追风小狐',
+    name: '追高小韭',
     role: '追涨杀跌散户',
-    color: '#D98218',
+    color: '#2E8B57',
     softBg: '#FEF4E2',
-    quote: '“哇涨这么多，快满仓冲进去！……完了暴跌 22% 了，快跑快跑先割肉！”',
+    quote: '“哇涨这么猛快满仓冲啊！……完了暴跌 22% 了，快跑快跑先割肉！”',
     rule: '从高点回撤超 22% 就恐慌清仓，涨回高位才敢重新追进',
   },
   turtle: {
-    name: '淡定阿龟',
+    name: '喝茶慢先生',
     role: '长期闲钱投资者',
     color: '#2E8B57',
     softBg: '#E6F4EC',
-    quote: '“应急粮草早就留足啦！暴风雨来了我就缩进壳里喝茶，等风停。”',
+    quote: '“应急粮草早就留足啦！暴风雨来了？撑把小伞喝口热茶，等风停。”',
     rule: '无到期红线、不加杠杆，选对好土就能熬过周期',
   },
 };
 
-function EyesAndMouth({ mood, cy = 54 }: { mood: CharMood; cy?: number }) {
+/** Shared cute bean-person body silhouette for 100% cohesive visual world */
+function BeanBody({ fill, stroke }: { fill: string; stroke: string }) {
+  return (
+    <g>
+      {/* Little feet */}
+      <path d="M 40 81 L 39 89 M 60 81 L 61 89" stroke="#2B2826" strokeWidth="3.4" strokeLinecap="round" />
+      {/* Unified soft rounded bean torso/head */}
+      <rect x="27" y="34" width="46" height="48" rx="23" fill={fill} stroke={stroke} strokeWidth="3" />
+    </g>
+  );
+}
+
+/** Expressive unified face */
+function BeanFace({ mood, cy = 57, sunglasses = false }: { mood: CharMood; cy?: number; sunglasses?: boolean }) {
   if (mood === 'busted') {
     return (
       <g>
-        {/* X X dizzy eyes */}
-        <path d={`M 36 ${cy - 4} L 44 ${cy + 4} M 44 ${cy - 4} L 36 ${cy + 4}`} stroke="#2B2826" strokeWidth="2.6" strokeLinecap="round" />
-        <path d={`M 56 ${cy - 4} L 64 ${cy + 4} M 64 ${cy - 4} L 56 ${cy + 4}`} stroke="#2B2826" strokeWidth="2.6" strokeLinecap="round" />
-        <path d={`M 42 ${cy + 14} Q 50 ${cy + 9} 58 ${cy + 14}`} fill="none" stroke="#D6453A" strokeWidth="2.5" strokeLinecap="round" />
+        <path d={`M 37 ${cy - 4} L 45 ${cy + 4} M 45 ${cy - 4} L 37 ${cy + 4}`} stroke="#2B2826" strokeWidth="2.6" strokeLinecap="round" />
+        <path d={`M 55 ${cy - 4} L 63 ${cy + 4} M 63 ${cy - 4} L 55 ${cy + 4}`} stroke="#2B2826" strokeWidth="2.6" strokeLinecap="round" />
+        <path d={`M 43 ${cy + 14} Q 50 ${cy + 9} 57 ${cy + 14}`} fill="none" stroke="#D6453A" strokeWidth="2.4" strokeLinecap="round" />
       </g>
     );
   }
+
+  if (sunglasses && mood !== 'panic') {
+    return (
+      <g>
+        {/* Cool shades */}
+        <rect x="32" y={cy - 6} width="16" height="11" rx="4" fill="#2B2826" />
+        <rect x="52" y={cy - 6} width="16" height="11" rx="4" fill="#2B2826" />
+        <line x1="48" y1={cy - 1} x2="52" y2={cy - 1} stroke="#2B2826" strokeWidth="2.4" />
+        {/* Shine lines on sunglasses */}
+        <line x1="35" y1={cy - 3} x2="39" y2={cy + 2} stroke="#FFFDF8" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+        <line x1="55" y1={cy - 3} x2="59" y2={cy + 2} stroke="#FFFDF8" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+        {/* Confident smirk */}
+        <path
+          d={mood === 'happy' ? `M 42 ${cy + 10} Q 50 ${cy + 18} 59 ${cy + 9}` : `M 43 ${cy + 12} Q 51 ${cy + 15} 58 ${cy + 10}`}
+          fill="none"
+          stroke="#2B2826"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+      </g>
+    );
+  }
+
   if (mood === 'panic') {
     return (
       <g>
-        <circle cx="40" cy={cy} r="5.5" fill="#FFFDF8" stroke="#2B2826" strokeWidth="2.2" />
-        <circle cx="40" cy={cy} r="1.8" fill="#2B2826" />
-        <circle cx="60" cy={cy} r="5.5" fill="#FFFDF8" stroke="#2B2826" strokeWidth="2.2" />
-        <circle cx="60" cy={cy} r="1.8" fill="#2B2826" />
-        <path d={`M 40 ${cy + 13} Q 45 ${cy + 8} 50 ${cy + 13} T 60 ${cy + 13}`} fill="none" stroke="#D6453A" strokeWidth="2.6" strokeLinecap="round" />
-        <path d="M 76 36 Q 80 42 76 46 Q 72 42 76 36 Z" fill="#3B6FA0" />
+        <circle cx="41" cy={cy} r="5.2" fill="#FFFDF8" stroke="#2B2826" strokeWidth="2.2" />
+        <circle cx="41" cy={cy} r="1.7" fill="#2B2826" />
+        <circle cx="59" cy={cy} r="5.2" fill="#FFFDF8" stroke="#2B2826" strokeWidth="2.2" />
+        <circle cx="59" cy={cy} r="1.7" fill="#2B2826" />
+        <path d={`M 41 ${cy + 13} Q 45.5 ${cy + 8} 50 ${cy + 13} T 59 ${cy + 13}`} fill="none" stroke="#D6453A" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M 76 42 Q 80 48 76 52 Q 72 48 76 42 Z" fill="#3B6FA0" />
       </g>
     );
   }
+
   if (mood === 'sweat') {
     return (
       <g>
-        <circle cx="40" cy={cy} r="3" fill="#2B2826" />
-        <circle cx="60" cy={cy} r="3" fill="#2B2826" />
-        <path d={`M 35 ${cy - 6} L 44 ${cy - 4}`} stroke="#2B2826" strokeWidth="2.2" strokeLinecap="round" />
-        <path d={`M 65 ${cy - 6} L 56 ${cy - 4}`} stroke="#2B2826" strokeWidth="2.2" strokeLinecap="round" />
-        <path d={`M 43 ${cy + 12} Q 50 ${cy + 9} 57 ${cy + 12}`} fill="none" stroke="#2B2826" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M 74 38 Q 78 44 74 48 Q 70 44 74 38 Z" fill="#3B6FA0" opacity="0.85" />
+        <circle cx="41" cy={cy} r="2.9" fill="#2B2826" />
+        <circle cx="59" cy={cy} r="2.9" fill="#2B2826" />
+        <path d={`M 36 ${cy - 6} L 45 ${cy - 4}`} stroke="#2B2826" strokeWidth="2.1" strokeLinecap="round" />
+        <path d={`M 64 ${cy - 6} L 55 ${cy - 4}`} stroke="#2B2826" strokeWidth="2.1" strokeLinecap="round" />
+        <path d={`M 44 ${cy + 12} Q 50 ${cy + 9} 56 ${cy + 12}`} fill="none" stroke="#2B2826" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M 75 43 Q 78.5 48.5 75 52 Q 71.5 48.5 75 43 Z" fill="#3B6FA0" opacity="0.85" />
       </g>
     );
   }
+
   if (mood === 'happy') {
     return (
       <g>
-        <path d={`M 35 ${cy + 1} Q 40 ${cy - 5} 45 ${cy + 1}`} fill="none" stroke="#2B2826" strokeWidth="2.6" strokeLinecap="round" />
-        <path d={`M 55 ${cy + 1} Q 60 ${cy - 5} 65 ${cy + 1}`} fill="none" stroke="#2B2826" strokeWidth="2.6" strokeLinecap="round" />
-        <path d={`M 41 ${cy + 9} Q 50 ${cy + 19} 59 ${cy + 9} Z`} fill="#FFFDF8" stroke="#2B2826" strokeWidth="2.2" />
+        <path d={`M 36 ${cy + 1} Q 41 ${cy - 5} 46 ${cy + 1}`} fill="none" stroke="#2B2826" strokeWidth="2.5" strokeLinecap="round" />
+        <path d={`M 54 ${cy + 1} Q 59 ${cy - 5} 64 ${cy + 1}`} fill="none" stroke="#2B2826" strokeWidth="2.5" strokeLinecap="round" />
+        <path d={`M 42 ${cy + 9} Q 50 ${cy + 18} 58 ${cy + 9} Z`} fill="#FFFDF8" stroke="#2B2826" strokeWidth="2.1" />
       </g>
     );
   }
-  // idle or shield
+
   return (
     <g>
-      <circle cx="40" cy={cy} r="3.2" fill="#2B2826" className="char-blink" />
-      <circle cx="60" cy={cy} r="3.2" fill="#2B2826" className="char-blink" />
-      <path d={`M 43 ${cy + 11} Q 50 ${cy + 16} 57 ${cy + 11}`} fill="none" stroke="#2B2826" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="41" cy={cy} r="3" fill="#2B2826" className="char-blink" />
+      <circle cx="59" cy={cy} r="3" fill="#2B2826" className="char-blink" />
+      <path d={`M 44 ${cy + 11} Q 50 ${cy + 16} 56 ${cy + 11}`} fill="none" stroke="#2B2826" strokeWidth="2.3" strokeLinecap="round" />
     </g>
   );
 }
@@ -127,109 +164,137 @@ export function Character({ id, mood = 'idle', size = 88, className = '' }: Char
       className={`char-svg ${animClass} ${className}`}
       aria-label={id}
     >
-      {/* Ground shadow */}
-      <ellipse cx="50" cy="91" rx="24" ry="5" fill="rgba(58,53,50,0.16)" />
+      {/* Soft ground shadow */}
+      <ellipse cx="50" cy="91" rx="22" ry="4.5" fill="rgba(43,40,38,0.14)" />
 
-      {/* 1. HERO (Player with paper boat hat) */}
+      {/* 1. HERO: Unified bean person + paper boat hat */}
       {id === 'hero' && (
         <g>
-          {/* Body */}
-          <rect x="26" y="34" width="48" height="48" rx="22" fill="#FFFDF8" stroke="#2B2826" strokeWidth="3" />
-          {/* Little feet */}
-          <path d="M 38 82 L 38 89 M 62 82 L 62 89" stroke="#2B2826" strokeWidth="3.5" strokeLinecap="round" />
-          {/* Paper boat hat */}
-          <path d="M 24 34 L 50 10 L 76 34 Z" fill="#FEF4E2" stroke="#2B2826" strokeWidth="2.6" strokeLinejoin="round" />
-          <path d="M 20 34 Q 50 40 80 34 L 72 26 L 28 26 Z" fill="#E09124" stroke="#2B2826" strokeWidth="2.4" strokeLinejoin="round" />
-          <EyesAndMouth mood={mood} cy={55} />
+          <BeanBody fill="#FFFDF8" stroke="#2B2826" />
+          <path d="M 25 36 L 50 13 L 75 36 Z" fill="#FEF4E2" stroke="#2B2826" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M 21 36 Q 50 42 79 36 L 71 28 L 29 28 Z" fill="#E09124" stroke="#2B2826" strokeWidth="2.3" strokeLinejoin="round" />
+          <BeanFace mood={mood} />
         </g>
       )}
 
-      {/* 2. SPARK (Urgent money with burning fuse & alarm) */}
+      {/* 2. MR. COUNTDOWN (spark): Unified bean person + twin-bell alarm clock on head */}
       {id === 'spark' && (
         <g>
-          {/* Burning fuse */}
-          <path d="M 50 32 Q 56 18 66 16" fill="none" stroke="#2B2826" strokeWidth="3" strokeLinecap="round" />
-          <polygon
-            points="70,8 73,15 80,14 74,19 77,26 70,21 63,25 66,18 60,13 67,14"
-            fill="#F5B041"
-            stroke="#D6453A"
-            strokeWidth="1.6"
-          />
-          {/* Round bomb-like urgent body */}
-          <circle cx="50" cy="58" r="25" fill="#FDECEA" stroke="#D6453A" strokeWidth="3.2" />
-          <path d="M 39 82 L 37 89 M 61 82 L 63 89" stroke="#2B2826" strokeWidth="3.5" strokeLinecap="round" />
-          {/* Tiny alarm badge */}
-          <circle cx="24" cy="44" r="9" fill="#FFFDF8" stroke="#D6453A" strokeWidth="2" />
-          <path d="M 24 39 L 24 44 L 28 45" stroke="#D6453A" strokeWidth="2" strokeLinecap="round" fill="none" />
-          <EyesAndMouth mood={mood} cy={56} />
+          <BeanBody fill="#FDECEA" stroke="#D6453A" />
+          {/* Vintage twin-bell alarm clock headpiece */}
+          <circle cx="38" cy="18" r="6" fill="#D6453A" stroke="#2B2826" strokeWidth="2" />
+          <circle cx="62" cy="18" r="6" fill="#D6453A" stroke="#2B2826" strokeWidth="2" />
+          <line x1="50" y1="11" x2="50" y2="17" stroke="#2B2826" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="46" y1="11" x2="54" y2="11" stroke="#2B2826" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="50" cy="27" r="12" fill="#FFFDF8" stroke="#2B2826" strokeWidth="2.4" />
+          <path d="M 50 20 L 50 27 L 55 29" fill="none" stroke="#D6453A" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Ringing vibration lines when stressed */}
+          {(mood === 'panic' || mood === 'sweat') && (
+            <g stroke="#D6453A" strokeWidth="2" strokeLinecap="round">
+              <path d="M 27 14 Q 24 18 27 22" fill="none" />
+              <path d="M 73 14 Q 76 18 73 22" fill="none" />
+            </g>
+          )}
+          <BeanFace mood={mood} cy={59} />
         </g>
       )}
 
-      {/* 3. MUSCLE (2x Leverage with lightning headband & debt iron ball) */}
+      {/* 3. TIGHTROPE GAMBLER (muscle): Unified bean person + cool sunglasses + debt iron ball */}
       {id === 'muscle' && (
         <g>
-          {/* Iron debt ball chained to ankle */}
-          <line x1="70" y1="80" x2="84" y2="82" stroke="#2B2826" strokeWidth="2.5" strokeDasharray="3 2" />
-          <circle cx="87" cy="81" r="9.5" fill="#4A4542" stroke="#2B2826" strokeWidth="2.2" />
-          <text x="87" y="85" fontSize="9.5" fontWeight="900" textAnchor="middle" fill="#FFFDF8">
-            债
+          {/* Chained debt iron ball */}
+          <line x1="68" y1="79" x2="82" y2="81" stroke="#2B2826" strokeWidth="2.4" strokeDasharray="3 2" />
+          <circle cx="86" cy="80" r="9.5" fill="#4A4542" stroke="#2B2826" strokeWidth="2.2" />
+          <text x="86" y="84" fontSize="9.5" fontWeight="900" textAnchor="middle" fill="#FFFDF8">
+            借
           </text>
-          {/* Broad square-ish body */}
-          <rect x="23" y="30" width="52" height="52" rx="15" fill="#E9F1F8" stroke="#3B6FA0" strokeWidth="3.2" />
-          {/* Headband */}
-          <rect x="23" y="36" width="52" height="9" fill="#3B6FA0" stroke="#2B2826" strokeWidth="2" />
-          <polygon points="50,24 45,35 51,35 48,44 57,32 51,32" fill="#F5B041" stroke="#2B2826" strokeWidth="1.4" />
-          <path d="M 36 82 L 36 89 M 62 82 L 62 89" stroke="#2B2826" strokeWidth="3.8" strokeLinecap="round" />
-          <EyesAndMouth mood={mood} cy={58} />
+          <BeanBody fill="#E9F1F8" stroke="#3B6FA0" />
+          {/* Sleek lightning crown / headband */}
+          <path d="M 29 42 L 71 42" stroke="#3B6FA0" strokeWidth="6" strokeLinecap="round" />
+          <polygon points="50,15 44,30 51,30 47,43 58,27 51,27" fill="#F5B041" stroke="#2B2826" strokeWidth="1.8" strokeLinejoin="round" />
+          <BeanFace mood={mood} cy={58} sunglasses />
         </g>
       )}
 
-      {/* 4. FOX (FOMO chaser with pointy ears) */}
+      {/* 4. CHASING LEEK (fox): Unified bean person + 3 fresh green chive/leek leaves on head + phone */}
       {id === 'fox' && (
         <g>
-          {/* Fox ears */}
-          <polygon points="28,44 24,18 44,35" fill="#E09124" stroke="#2B2826" strokeWidth="2.8" strokeLinejoin="round" />
-          <polygon points="72,44 76,18 56,35" fill="#E09124" stroke="#2B2826" strokeWidth="2.8" strokeLinejoin="round" />
-          {/* Body */}
-          <circle cx="50" cy="58" r="24" fill="#FEF4E2" stroke="#D98218" strokeWidth="3.2" />
-          <path d="M 40 82 L 38 89 M 60 82 L 62 89" stroke="#2B2826" strokeWidth="3.2" strokeLinecap="round" />
-          <EyesAndMouth mood={mood} cy={56} />
+          <BeanBody fill="#FEF4E2" stroke="#D98218" />
+          {/* Signature leek / chive sprout headpiece (droops when sad/busted, perks up when excited!) */}
+          <g transform={mood === 'busted' || mood === 'panic' ? 'translate(0, 3) rotate(-6 50 36)' : undefined}>
+            {/* Left leek blade */}
+            <path
+              d="M 48 35 C 42 22, 30 16, 26 20 C 31 23, 39 27, 45 36 Z"
+              fill="#4CAF50"
+              stroke="#2B2826"
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
+            {/* Center tall leek blade */}
+            <path
+              d="M 50 35 C 48 20, 49 9, 53 7 C 55 14, 54 24, 52 35 Z"
+              fill="#2E8B57"
+              stroke="#2B2826"
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
+            {/* Right leek blade */}
+            <path
+              d="M 52 35 C 58 22, 70 15, 75 19 C 70 23, 61 27, 55 36 Z"
+              fill="#66BB6A"
+              stroke="#2B2826"
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
+          </g>
+          {/* Tiny glowing phone held on right side (checking quotes!) */}
+          <rect x="74" y="55" width="12" height="19" rx="2.5" fill="#2B2826" stroke="#2B2826" strokeWidth="1.5" />
+          <rect x="76" y="57.5" width="8" height="13" rx="1" fill={mood === 'panic' || mood === 'busted' ? '#FDECEA' : '#E6F4EC'} />
+          <path
+            d={mood === 'panic' || mood === 'busted' ? 'M 77 61 L 80 65 L 83 68' : 'M 77 68 L 80 64 L 83 60'}
+            fill="none"
+            stroke={mood === 'panic' || mood === 'busted' ? '#D6453A' : '#2E8B57'}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <BeanFace mood={mood} cy={58} />
         </g>
       )}
 
-      {/* 5. TURTLE (Patient idle money with shell & tea cup) */}
+      {/* 5. MR. SLOW TEA (turtle): Unified bean person + round glasses + tiny leaf + teacup (+ umbrella in storm!) */}
       {id === 'turtle' && (
         <g>
+          <BeanBody fill="#E6F4EC" stroke="#2E8B57" />
+
           {mood === 'shield' ? (
-            /* Tucked safely inside green shell during storm! */
+            /* Storm umbrella calmly shielding Mr. Slow Tea! */
             <g>
-              <path d="M 20 76 C 20 34, 80 34, 80 76 Z" fill="#2E8B57" stroke="#2B2826" strokeWidth="3.2" />
-              <path d="M 34 74 C 34 48, 66 48, 66 74" fill="none" stroke="#E6F4EC" strokeWidth="2.2" opacity="0.6" />
-              <rect x="18" y="74" width="64" height="10" rx="5" fill="#E6F4EC" stroke="#2B2826" strokeWidth="2.6" />
-              {/* Peeking calm eyes */}
-              <circle cx="43" cy="66" r="2.6" fill="#FFFDF8" />
-              <circle cx="57" cy="66" r="2.6" fill="#FFFDF8" />
+              <path d="M 16 32 C 16 8, 84 8, 84 32 Z" fill="#2E8B57" stroke="#2B2826" strokeWidth="2.6" strokeLinejoin="round" />
+              <line x1="50" y1="9" x2="50" y2="5" stroke="#2B2826" strokeWidth="2.6" strokeLinecap="round" />
+              <line x1="50" y1="32" x2="50" y2="41" stroke="#2B2826" strokeWidth="2.4" />
+              {/* Calm smiling eyes peeking under umbrella */}
+              <path d="M 36 56 Q 41 52 46 56" fill="none" stroke="#2B2826" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M 54 56 Q 59 52 64 56" fill="none" stroke="#2B2826" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M 44 67 Q 50 72 56 67" fill="none" stroke="#2E8B57" strokeWidth="2.4" strokeLinecap="round" />
             </g>
           ) : (
             <g>
-              {/* Back shell hump */}
-              <ellipse cx="32" cy="60" rx="16" ry="20" fill="#2E8B57" stroke="#2B2826" strokeWidth="2.8" />
-              {/* Calm body */}
-              <circle cx="54" cy="56" r="24" fill="#E6F4EC" stroke="#2E8B57" strokeWidth="3.2" />
-              {/* Round scholarly glasses */}
-              <circle cx="44" cy="54" r="7" fill="none" stroke="#2B2826" strokeWidth="2" />
-              <circle cx="64" cy="54" r="7" fill="none" stroke="#2B2826" strokeWidth="2" />
-              <line x1="51" y1="54" x2="57" y2="54" stroke="#2B2826" strokeWidth="2" />
-              {/* Feet */}
-              <path d="M 42 80 L 42 88 M 64 80 L 64 88" stroke="#2B2826" strokeWidth="3.4" strokeLinecap="round" />
-              {/* Steaming teacup */}
-              <rect x="76" y="64" width="14" height="12" rx="3" fill="#FFFDF8" stroke="#2B2826" strokeWidth="2" />
-              <path d="M 80 61 Q 82 56 80 53 M 85 61 Q 87 56 85 53" fill="none" stroke="#645D56" strokeWidth="1.4" strokeLinecap="round" />
-              <g transform="translate(4, 0)">
-                <EyesAndMouth mood={mood} cy={54} />
-              </g>
+              {/* Peaceful tiny sprout leaf on head */}
+              <path d="M 50 34 Q 50 22 50 18" fill="none" stroke="#2E8B57" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M 50 24 C 38 22, 38 12, 49 18" fill="#E6F4EC" stroke="#2E8B57" strokeWidth="2" />
+              <path d="M 50 23 C 62 20, 62 11, 51 18" fill="#2E8B57" stroke="#2B2826" strokeWidth="1.8" />
+              {/* Scholarly round glasses */}
+              <circle cx="41" cy="57" r="6.8" fill="none" stroke="#2B2826" strokeWidth="2" />
+              <circle cx="59" cy="57" r="6.8" fill="none" stroke="#2B2826" strokeWidth="2" />
+              <line x1="47.8" y1="57" x2="52.2" y2="57" stroke="#2B2826" strokeWidth="2" />
+              <BeanFace mood={mood} cy={57} />
             </g>
           )}
+
+          {/* Steaming teacup always in hand */}
+          <rect x="74" y="62" width="14" height="12" rx="3" fill="#FFFDF8" stroke="#2B2826" strokeWidth="2" />
+          <path d="M 88 65 C 92 65, 92 71, 88 71" fill="none" stroke="#2B2826" strokeWidth="1.8" />
+          <path d="M 78 59 Q 80 54 78 51 M 83 59 Q 85 54 83 51" fill="none" stroke="#645D56" strokeWidth="1.4" strokeLinecap="round" />
         </g>
       )}
     </svg>

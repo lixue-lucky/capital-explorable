@@ -26,21 +26,21 @@ const ARENA_RULES: ArenaRule[] = [
     label: '⛈️ 真实牛熊（好土）',
     badge: '含两次 35%~40% 真实熊市回撤',
     series: MARKET_SCENARIOS[0].goodSeries,
-    takeaway: '真实市场总有暴风雨：急用钱撞上死线、杠杆钢丝断掉、小狐高买低卖，只有淡定阿龟笑到最后。',
+    takeaway: '真实市场总有暴风雨：倒计时先生撞上死线、钢丝赌神爆仓、追高小韭高买低卖，只有喝茶慢先生笑到最后。',
   },
   {
     id: 'calm-bull',
     label: '☀️ 风和日丽（无暴跌）',
     badge: '几乎没有回撤的理想温室',
     series: CALM_BULL_SERIES,
-    takeaway: '看！如果世界永远风平浪静，杠杆大壮会一骑绝尘——这正是牛市里无数人迷恋加杠杆的诱饵。',
+    takeaway: '看！如果世界永远风平浪静，钢丝赌神会一骑绝尘——这正是牛市里无数人迷恋加杠杆的诱饵。',
   },
   {
     id: 'bad-soil',
     label: '🥀 衰退烂土（垃圾股）',
     badge: '单一衰落公司，10 年跌去 78%',
     series: BAD_ASSET_SERIES,
-    takeaway: '致命反转！把所有选手扔进烂土里，连最淡定的阿龟都被拖垮了——长期闲钱必须配上“优质分散好资产”！',
+    takeaway: '致命反转！把所有选手扔进烂土里，连最稳的喝茶慢先生都被拖垮了——长期闲钱必须配上“优质分散好资产”！',
   },
   {
     id: 'lost-decade',
@@ -191,7 +191,7 @@ function simulateTournament(series: number[]): RacerState[][] {
       {
         id: 'turtle',
         equity: turtleEq,
-        status: isStorm ? '🐢 缩壳喝茶' : m === 120 && turtleEq < 50000 ? '🥀 选错土壤' : '🌱 稳步复利',
+        status: isStorm ? '☂️ 撑伞喝茶' : m === 120 && turtleEq < 50000 ? '🥀 选错土壤' : '🌱 稳步复利',
         out: false,
         mood: turtleMood,
       },

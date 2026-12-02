@@ -58,9 +58,9 @@ const ROUNDS: RoundData[] = [
 ];
 
 const ROLE_CONFIG: Record<PlayerRole, { label: string; charId: CharId; hint: string }> = {
-  spark: { label: '🧨 急用钱（2年首付）', charId: 'spark', hint: '第 2 年底必须全额取出来交首付' },
-  muscle: { label: '⚡ 2倍杠杆（130%红线）', charId: 'muscle', hint: '自有 10 万 + 借 10 万，跌破 130% 钢丝直接断' },
-  turtle: { label: '🐢 长期闲钱（无期限）', charId: 'turtle', hint: '留足应急粮后的闲钱，涨跌都不影响今晚吃饭' },
+  spark: { label: '⏰ 倒计时先生（2年首付）', charId: 'spark', hint: '第 2 年底必须全额取出来交首付' },
+  muscle: { label: '🕶️ 钢丝赌神（130%红线）', charId: 'muscle', hint: '自有 10 万 + 借 10 万，跌破 130% 钢丝直接断' },
+  turtle: { label: '🍵 喝茶慢先生（长期闲钱）', charId: 'turtle', hint: '留足应急粮后的闲钱，涨跌都不影响今晚吃饭' },
 };
 
 interface Scene2Props {
@@ -375,7 +375,7 @@ export function Scene2TurnGame({ onNext }: Scene2Props) {
             <>
               看到了吗？<strong>不是这笔资产不好，是你的钱“熬不到天亮”。</strong>
               <br />
-              {role !== 'turtle' ? '点上面的「🐢 长期闲钱」换个身份再闯一次试试！' : '大跌时管住手，才算真正通关。再试一次？'}
+              {role !== 'turtle' ? '点上面的「🍵 喝茶慢先生」换个身份再闯一次试试！' : '大跌时管住手，才算真正通关。再试一次？'}
             </>
           ) : isAtEnd ? (
             <>
@@ -403,7 +403,7 @@ export function Scene2TurnGame({ onNext }: Scene2Props) {
           {!isAtEnd && !exitedAt && !isDeadlineRound && (
             <>
               <button type="button" className="btn btn-green" onClick={advanceRound}>
-                {round.weather === 'storm' ? '🐢 缩进壳里，硬扛拿住！' : '✊ 继续持有，进入下一年'}
+                {round.weather === 'storm' ? '☂️ 撑伞喝茶，硬扛拿住！' : '✊ 继续持有，进入下一年'}
               </button>
 
               {round.weather === 'storm' || round.weather === 'rain' ? (
@@ -441,11 +441,11 @@ export function Scene2TurnGame({ onNext }: Scene2Props) {
             <>
               {role !== 'turtle' ? (
                 <button type="button" className="btn btn-green" onClick={() => switchRole('turtle')}>
-                  🐢 换「长期闲钱」再闯一次！
+                  🍵 换「喝茶慢先生」再闯一次！
                 </button>
               ) : (
                 <button type="button" className="btn" onClick={() => switchRole('muscle')}>
-                  ⚡ 试试「2倍杠杆」有多刺激
+                  🕶️ 试试「钢丝赌神」有多刺激
                 </button>
               )}
 

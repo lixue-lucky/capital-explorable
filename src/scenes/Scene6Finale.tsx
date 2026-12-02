@@ -35,7 +35,7 @@ export function Scene6Finale({ onRestart }: Scene6Props) {
         ? { text: '期限偏短', tone: 'amber' as const }
         : yearlySeed <= 0
           ? { text: '先做正结余', tone: 'amber' as const }
-          : { text: '淡定阿龟就位', tone: 'green' as const };
+          : { text: '慢先生就位', tone: 'green' as const };
 
   const handleDownloadCard = () => {
     sound.playStamp('good');
@@ -144,7 +144,7 @@ export function Scene6Finale({ onRestart }: Scene6Props) {
     ctx.font = '23px "PingFang SC", "Microsoft YaHei", sans-serif';
     RULES.forEach((r) => {
       ctx.fillStyle = '#2E8B57';
-      ctx.fillText('🐢', cx + 44, y);
+      ctx.fillText('🌱', cx + 44, y);
       ctx.fillStyle = '#2B2826';
       ctx.fillText(r, cx + 86, y);
       y += 48;
@@ -295,7 +295,7 @@ export function Scene6Finale({ onRestart }: Scene6Props) {
 
         {/* Export button */}
         <button type="button" className="btn btn-green" style={{ width: '100%' }} onClick={handleDownloadCard}>
-          🖼️ 保存我的《钱 ≠ 资本》淡定阿龟纪念卡（PNG）
+          🖼️ 保存我的《钱 ≠ 资本》慢先生纪念卡（PNG）
         </button>
 
         {exportMsg && (
