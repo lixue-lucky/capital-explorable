@@ -65,35 +65,55 @@ body {
   padding-bottom: 10px;
 }
 
+.brand-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
 .brand-btn {
   border: none;
   background: transparent;
   padding: 4px 2px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 900;
   color: var(--ink);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .brand-btn:hover {
   color: var(--amber);
 }
 
+.brand-tagline {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding-left: 10px;
+  border-left: 1.5px solid rgba(43, 40, 38, 0.2);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .brand-tagline {
+    padding-left: 0;
+    border-left: none;
+    font-size: 11px;
+  }
+}
+
 .hud-right {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.chapter-counter {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .sound-btn {
@@ -305,15 +325,36 @@ body {
   box-shadow: 2px 2px 0 var(--ink-border);
 }
 
-/* Bottom chapter dot bar */
+/* Bottom chapter dot bar + page number */
 .chapter-dots {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 18px;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1.5px dashed rgba(43, 40, 38, 0.2);
+}
+
+.chapter-dots-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.page-number {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--paper-tint);
+  border: 1.5px solid rgba(43, 40, 38, 0.16);
+  flex-shrink: 0;
 }
 
 .dot-btn {

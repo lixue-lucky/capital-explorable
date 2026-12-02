@@ -9,7 +9,7 @@ import { Scene6Finale } from './scenes/Scene6Finale';
 import { sound } from './utils/sound';
 
 const CHAPTERS = [
-  { label: '封面' },
+  { label: '' },
   { label: '吐币机' },
   { label: '暴风雨' },
   { label: '选手们' },
@@ -41,37 +41,37 @@ export function App() {
     <div className="theater-shell">
       {/* Minimal Top HUD */}
       <header className="theater-header">
-        <button
-          type="button"
-          className="brand-btn"
-          onClick={() => {
-            sound.playClick();
-            goTo(0);
-          }}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ color: 'var(--green)' }}
-            aria-hidden="true"
+        <div className="brand-group">
+          <button
+            type="button"
+            className="brand-btn"
+            onClick={() => {
+              sound.playClick();
+              goTo(0);
+            }}
           >
-            <path d="M12 20V10" />
-            <path d="M12 12C8 12 5 9.5 5 5.5C9 5.5 11.5 7.5 12 11" fill="var(--green-soft)" />
-            <path d="M12 10C15.5 10 19 8 19 4C15.5 4 12.8 6 12 9.5" fill="var(--green-soft)" />
-          </svg>
-          <span>钱 ≠ 资本</span>
-        </button>
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ color: 'var(--green)', flexShrink: 0 }}
+              aria-hidden="true"
+            >
+              <path d="M12 20V10" />
+              <path d="M12 12C8 12 5 9.5 5 5.5C9 5.5 11.5 7.5 12 11" fill="var(--green-soft)" />
+              <path d="M12 10C15.5 10 19 8 19 4C15.5 4 12.8 6 12 9.5" fill="var(--green-soft)" />
+            </svg>
+            <span>钱 ≠ 资本</span>
+          </button>
+          <span className="brand-tagline">可玩互动小剧场 · 约 5 分钟</span>
+        </div>
 
         <div className="hud-right">
-          <span className="chapter-counter">
-            {scene + 1} / {CHAPTERS.length} · {CHAPTERS[scene].label}
-          </span>
           <button
             type="button"
             className={`sound-btn ${muted ? 'is-muted' : ''}`}
@@ -118,23 +118,29 @@ export function App() {
         {scene === 6 && <Scene6Finale onRestart={() => goTo(0)} />}
       </main>
 
-      {/* Bottom Chapter Dots (just like Evolution of Trust) */}
+      {/* Bottom Chapter Dots + Book Page Counter */}
       <nav className="chapter-dots" aria-label="章节切换">
-        {CHAPTERS.map((ch, idx) => (
-          <button
-            key={ch.label}
-            type="button"
-            className={`dot-btn ${scene === idx ? 'is-active' : ''} ${idx < maxReached && idx !== scene ? 'is-done' : ''}`}
-            onClick={() => {
-              sound.playPageTurn();
-              goTo(idx);
-            }}
-            title={`${idx + 1}. ${ch.label}`}
-          >
-            <span className="dot-circle" />
-            <span className="dot-label">{ch.label}</span>
-          </button>
-        ))}
+        <div className="chapter-dots-list">
+          {CHAPTERS.map((ch, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className={`dot-btn ${scene === idx ? 'is-active' : ''} ${idx < maxReached && idx !== scene ? 'is-done' : ''}`}
+              onClick={() => {
+                sound.playPageTurn();
+                goTo(idx);
+              }}
+              title={ch.label ? `${idx + 1}. ${ch.label}` : '回到开始'}
+              aria-label={ch.label ? `第 ${idx + 1} 幕 ${ch.label}` : '回到开始'}
+            >
+              <span className="dot-circle" />
+              {ch.label && <span className="dot-label">{ch.label}</span>}
+            </button>
+          ))}
+        </div>
+        <span className="page-number" aria-live="polite">
+          {scene + 1} / {CHAPTERS.length}
+        </span>
       </nav>
     </div>
   );

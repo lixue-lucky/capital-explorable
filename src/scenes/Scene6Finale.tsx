@@ -320,7 +320,7 @@ export function Scene6Finale({ onRestart }: Scene6Props) {
               onRestart();
             }}
           >
-            ↺ 回到封面重玩一遍
+            ↺ 重新开始玩一遍
           </button>
         </div>
 

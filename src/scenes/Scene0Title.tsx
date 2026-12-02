@@ -21,24 +21,8 @@ export function Scene0Title({ onStart }: Scene0Props) {
 
   return (
     <div>
-      <div className="stage-canvas weather-sunny" style={{ textAlign: 'center', padding: '28px 18px 24px' }}>
+      <div className="stage-canvas weather-sunny" style={{ textAlign: 'center', padding: '32px 18px 24px' }}>
         <CoinBurst burstKey={burstKey} count={5} />
-
-        <div
-          style={{
-            display: 'inline-block',
-            padding: '4px 12px',
-            marginBottom: 14,
-            fontSize: 12,
-            fontWeight: 800,
-            color: 'var(--amber)',
-            background: 'var(--amber-soft)',
-            border: '1.5px solid var(--amber)',
-            borderRadius: 999,
-          }}
-        >
-          可玩互动小剧场 · 约 5 分钟
-        </div>
 
         <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(34px, 8vw, 52px)', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
           钱 ≠ 资本
