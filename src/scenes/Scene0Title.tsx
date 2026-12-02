@@ -98,8 +98,33 @@ export function Scene0Title({ onStart }: Scene0Props) {
             ▶ 开始玩
           </button>
         </div>
-        <div style={{ marginTop: 14, fontSize: 12, color: 'var(--ink-soft)' }}>
-          作者：GitHub <strong>@lixue-lucky</strong> · 微信公众号：<strong>李雪的成长笔记</strong>
+        <div
+          style={{
+            marginTop: 16,
+            fontSize: 12,
+            color: 'var(--ink-soft)',
+            opacity: 0.8,
+          }}
+        >
+          灵感致敬{' '}
+          <a
+            href="https://explorabl.es/"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}
+          >
+            Explorable Explanations
+          </a>{' '}
+          ·{' '}
+          <a
+            href="https://github.com/ncase"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}
+          >
+            Nicky Case
+          </a>{' '}
+          · 李笑来《你到底有没有资本》
         </div>
       </div>
     </div>

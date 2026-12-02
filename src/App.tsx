@@ -9,7 +9,7 @@ import { Scene6Finale } from './scenes/Scene6Finale';
 import { sound } from './utils/sound';
 
 const CHAPTERS = [
-  { label: '' },
+  { label: '开场' },
   { label: '吐币机' },
   { label: '暴风雨' },
   { label: '选手们' },
