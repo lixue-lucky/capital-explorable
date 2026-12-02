@@ -142,6 +142,19 @@ export function App() {
           {scene + 1} / {CHAPTERS.length}
         </span>
       </nav>
+
+      {/* Subtle global inspiration credit line */}
+      <footer className="credit-line">
+        灵感致敬{' '}
+        <a href="https://explorabl.es/" target="_blank" rel="noreferrer">
+          Explorable Explanations
+        </a>{' '}
+        ·{' '}
+        <a href="https://github.com/ncase" target="_blank" rel="noreferrer">
+          Nicky Case
+        </a>{' '}
+        · 李笑来《你到底有没有资本》
+      </footer>
     </div>
   );
 }

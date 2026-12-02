@@ -357,6 +357,25 @@ body {
   flex-shrink: 0;
 }
 
+.credit-line {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  opacity: 0.78;
+}
+
+.credit-line a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2.5px;
+}
+
+.credit-line a:hover {
+  color: var(--ink);
+  opacity: 1;
+}
+
 .dot-btn {
   display: inline-flex;
   align-items: center;

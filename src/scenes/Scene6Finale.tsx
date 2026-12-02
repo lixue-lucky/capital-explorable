@@ -332,17 +332,6 @@ export function Scene6Finale({ onRestart }: Scene6Props) {
             </a>{' '}
             · 微信公众号：<strong>李雪的成长笔记</strong>
           </div>
-          <div>
-            受{' '}
-            <a href="https://explorabl.es/" target="_blank" rel="noreferrer" style={{ color: 'var(--blue)', fontWeight: 700 }}>
-              Explorable Explanations
-            </a>{' '}
-            与{' '}
-            <a href="https://github.com/ncase" target="_blank" rel="noreferrer" style={{ color: 'var(--blue)', fontWeight: 700 }}>
-              Nicky Case
-            </a>{' '}
-            的互动科普精神，以及李笑来《通往财富自由之路》中《你到底有没有资本》的内容启发。
-          </div>
           <div style={{ opacity: 0.8 }}>
             免责声明：本互动剧场仅用于金融与数学机制科普演示，不构成任何具体投资建议。
           </div>
