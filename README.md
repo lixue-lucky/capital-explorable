@@ -1,12 +1,12 @@
 # 钱 ≠ 资本：一个关于本金、时间与认知的交互实验
 
-> 不说教，也不画饼。用 6 分钟亲手调滑块、体验 130% 强平红线与暴跌心态考验，看看一堆普通人的钱，是怎么进化成“资本”的。
+> 不说教，也不画饼。用 5 分钟亲手上台玩几局——拉吐币机、扛暴风雨、看 4 位性格迥异的角色同台跑一场 10 年风暴锦标赛。
 
 [![在线试玩](https://img.shields.io/badge/在线试玩-立即体验-2E8B57?style=for-the-badge)](https://lixue-lucky.github.io/capital-explorable/)
-[![版本](https://img.shields.io/badge/Version-v1.1-E09124?style=for-the-badge)](https://github.com/lixue-lucky/capital-explorable)
+[![版本](https://img.shields.io/badge/Version-v2.0_剧场版-E09124?style=for-the-badge)](https://github.com/lixue-lucky/capital-explorable)
 [![技术栈](https://img.shields.io/badge/Vite_+_React_+_TS-3B6FA0?style=for-the-badge)](#技术栈与架构)
 
-👉 **在线体验地址**：[https://lixue-lucky.github.io/capital-explorable/](https://lixue-lucky.github.io/capital-explorable/)（支持手机微信与电脑浏览器直接打开，纯前端秒开）
+👉 **在线体验地址**：[https://lixue-lucky.github.io/capital-explorable/](https://lixue-lucky.github.io/capital-explorable/)（支持手机微信与电脑浏览器直接打开）
 
 ---
 
@@ -14,63 +14,60 @@
 
 读理财科普文章或听音频时，“看相对收益”“拿闲钱长期投资”“别加杠杆”听起来像大道理，听完点点头，转头就忘。
 
-受 [Explorable Explanations（可探索式解释）](https://explorabl.es/) 与 [Nicky Case](https://github.com/ncase) 的互动科普精神，以及李笑来《通往财富自由之路》中《你到底有没有资本》的内容启发，我做了这个中文交互式科普实验——让你亲手调参数、亲手在暴跌里“手抖一次”，用几分钟的模拟体验换来长久的直觉记忆。
+受 [Explorable Explanations（可探索式解释）](https://explorabl.es/) 与 [Nicky Case](https://github.com/ncase) 的互动科普精神，以及李笑来《通往财富自由之路》中《你到底有没有资本》的内容启发，我做了这个 **一屏一幕的全屏互动小剧场**——不提前剧透道理，让你亲手拉拉杆、扛暴跌、调赛场规则，在几分钟的游玩里形成长久的直觉记忆。
 
 ---
 
-## 你会玩到什么？（5 幕互动内容）
+## 7 幕剧场体验一览
 
-| 幕次 | 主题 | 核心玩法与亮点 |
+| 幕次 | 场景 | 核心玩法 |
 | :--- | :--- | :--- |
-| **第 1 幕** | **现金 vs 种子** | 三阶段手绘动画（静止现金 → 破土嫩芽 → 资本大树）+ 开场直觉投票（会在结尾首尾呼应） |
-| **第 2 幕** | **单价错觉与资金效率** | 严格控制变量的「披萨切块」对比实验（2 元股 vs 250 元股同涨跌幅）+ 附赠实用 **「72 法则」翻倍速算器** |
-| **第 3 幕** | **10 年存活模拟器（核心高潮）** | 3 个平行宇宙市场剧本、18 个月急用钱死线、**2 倍两融 130% 强平红线**、标的质地开关（优质宽基 vs 衰退个股）、随压力变脸的手绘情绪小人、市场头条弹幕、**暴跌时抖动的红色卖出诱惑按钮**、以及 **5 结局印章收集**（含隐藏彩蛋） |
-| **第 4 幕** | **仓位、复盘与复利赛跑** | 初次试错仓位 × 回撤学费计算 + **「是否复盘建立纪律」反鸡汤开关** + 25 岁 vs 35 岁 **20 年复利动态赛跑** |
-| **第 5 幕** | **财务安全垫体检 & 纪念卡** | 高息负债与 6 个月应急备用金安全线自动计算 + 基于每月结余测算起步资本 + 个人红线清单 + **纯前端一键导出高清 PNG 纪念卡** |
+| **第 0 幕** | **互动封面** | 4 位会呼吸眨眼的手绘角色（🧨急躁火苗、⚡钢丝大壮、🦊追风小狐、🐢淡定阿龟），戳谁谁就跳起来说话 |
+| **第 1 幕** | **神秘吐币机** | 不提前剧透！亲手往「¥2/股 · 2,500 股」与「¥250/股 · 20 股」两台机器投币拉杆，看叮叮当当吐出的金币一模一样 |
+| **第 2 幕** | **5 轮暴风雨闯关** | 第一人称上台经历 5 个关键年份：晴空小牛、-42% 特大股灾、首付到期催命、130% 钢丝绷断，以及暴跌时抖动的红色「扛不住了，我要卖出！」心态诱惑 |
+| **第 3 幕** | **选手图鉴** | 像锦标赛赛前亮相一样，逐个认识 4 位不同资金性格的选手与行为铁律 |
+| **第 4 幕** | **4 角色 10 年风暴锦标赛（高潮）** | 4 位角色同台赛跑！自由切换 **⛈️ 真实牛熊 / ☀️ 风和日丽 / 🥀 衰退烂土 / 🌫️ 失落十年** 四种规则沙盒，亲眼看杠杆何时夺冠、何时爆仓，以及烂土里连阿龟都会被拖垮的反转 |
+| **第 5 幕** | **新手泥坑学费场** | 25 岁小袋子 vs 35 岁巨袋子同时踩进 -35% 新手泥坑 +「是否复盘建立纪律」反鸡汤反转开关 |
+| **第 6 幕** | **带走你的种子** | 精简两道财务安全垫开关 + 6 个月应急安全线自动测算 + 一键导出高清暖纸手绘 PNG 纪念卡 |
 
 ---
 
 ## 特色与设计细节
 
-- **暖纸手绘风 · 移动优先**：采用暖米纸底色、笔记本点阵暗纹、手绘纸胶带与印章动效；零大体积在线中文字体下载，手机端打开流畅轻快。
-- **纯前端 Web Audio 微音效**：零外部音频文件，用浏览器原生 Web Audio API 实时合成点击脆响、滑块刻度滴答、暴跌提示、盖章“砰”声与全结局通关旋律（右上角提供一键静音开关）。
-- **克制且讲证据的模型**：
-  - 模拟曲线参照百年宽基指数历史长期全收益量级，并特意加入「漫长失落十年」与「持续衰退单一垃圾股」剧本，拒绝“无脑拿 10 年必翻倍”的幸存者偏差；
-  - 杠杆实验采用真实两融维持担保比例公式（140% 警戒线 / 130% 强平线）。
-- **100% 本地隐私安全**：第 5 幕所有收入、支出与卡片生成均在浏览器本地完成，无任何后端接口，绝不上传个人数据。
+- **一屏一幕剧场体验**：告别长网页滚动和密密麻麻表单，中央大舞台 + 极简 2 行字幕 + 底部章节圆点随时切换。
+- **活起来的拟人角色与金币物理反馈**：5 位手绘 SVG 动态角色（呼吸、眨眼、暴跌惊恐、阿龟缩壳喝茶、杠杆爆仓眩晕）配合抛物线飞舞金币。
+- **纯前端 Web Audio 拟物音效**：零外部音频资源，实时合成金属投币叮当、拉杆咔嗒、130% 钢丝绷断、暴风雨轰鸣与翻页声（右上角一键静音）。
+- **100% 浏览器本地计算**：收尾测算与纪念卡导出全程在本地完成，不上传任何隐私数据。
 
 ---
 
 ## 技术栈与架构
 
-- **框架与构建**：Vite 6 + React 19 + TypeScript（严格模式）
-- **图形与导出**：纯 SVG 手绘交互图表与角色插画 + HTML5 Canvas 2x 高清 PNG 导出
+- **框架与构建**：Vite 6 + React 19 + TypeScript
+- **图形与导出**：纯手绘风格动态 SVG + HTML5 Canvas 高清 PNG 导出
 - **自动部署**：GitHub Actions 自动构建并发布至 GitHub Pages
 
 ```text
 capital-explorable/
-├── .github/workflows/
-│   └── deploy.yml                # GitHub Pages 自动构建与部署工作流
-├── docs/
-│   └── storyboard.md             # 5 幕交互脚本与分镜设计稿
-├── src/
-│   ├── components/
-│   │   ├── Act1SeedIntro.tsx     # 第 1 幕：现金变资本树 & 破冰投票
-│   │   ├── Act2UnitBias.tsx      # 第 2 幕：单价错觉控制变量 & 72 法则
-│   │   ├── Act3SurvivalSim.tsx   # 第 3 幕：10 年存活模拟、130% 强平与心态按钮
-│   │   ├── Act4TuitionSim.tsx    # 第 4 幕：试错仓位、复盘开关与 20 年复利赛跑
-│   │   └── Act5CapitalCard.tsx   # 第 5 幕：安全垫体检 & PNG 纪念卡导出
-│   ├── data/
-│   │   └── markets.ts            # 3 套平行宇宙市场剧本与衰退个股数据
-│   ├── styles/
-│   │   └── theme.css             # 暖纸手绘风设计系统与动效
-│   ├── utils/
-│   │   └── sound.ts              # 纯前端 Web Audio API 程序化音效引擎
-│   ├── App.tsx                   # 顶部进度导航、静音开关与 5 幕串联
-│   └── main.tsx                  # 应用入口
-├── index.html
-├── package.json
-└── vite.config.ts                # base: './' 适配任意子路径部署
+├── .github/workflows/deploy.yml     # GitHub Pages 自动部署工作流
+├── docs/storyboard.md               # 设计与分镜文档
+└── src/
+    ├── components/
+    │   ├── Characters.tsx           # 5 位动态手绘角色 SVG 库
+    │   └── CoinBurst.tsx            # 抛物线金币飞舞粒子
+    ├── data/markets.ts              # 历史量级市场曲线与衰退标的
+    ├── scenes/
+    │   ├── Scene0Title.tsx          # 第 0 幕：互动封面
+    │   ├── Scene1CoinMachines.tsx   # 第 1 幕：复古吐币机
+    │   ├── Scene2TurnGame.tsx       # 第 2 幕：第一人称 5 轮暴风雨闯关
+    │   ├── Scene3CastIntro.tsx      # 第 3 幕：4 位选手图鉴
+    │   ├── Scene4Tournament.tsx     # 第 4 幕：4 角色 10 年风暴锦标赛
+    │   ├── Scene5MudPit.tsx         # 第 5 幕：泥坑学费剧场
+    │   └── Scene6Finale.tsx         # 第 6 幕：收尾测算与 PNG 纪念卡
+    ├── styles/theme.css             # 全屏剧场暖纸手绘样式与动效
+    ├── utils/sound.ts               # Web Audio API 拟物音效引擎
+    ├── App.tsx                      # 全屏剧场主控与章节圆点条
+    └── main.tsx
 ```
 
 ---
@@ -78,21 +75,12 @@ capital-explorable/
 ## 本地运行与部署
 
 ```bash
-# 1. 克隆仓库
 git clone https://github.com/lixue-lucky/capital-explorable.git
 cd capital-explorable
-
-# 2. 安装依赖
 npm install
-
-# 3. 本地开发预览
-npm run dev
-
-# 4. 生产构建（输出至 dist/）
-npm run build
+npm run dev      # 本地预览
+npm run build    # 构建 dist/
 ```
-
-> **自动部署说明**：本仓库已配置 [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)。Fork 后在仓库 **Settings → Pages → Source** 中选择 **GitHub Actions**，每次推送到 `main` 分支即可自动上线。
 
 ---
 
