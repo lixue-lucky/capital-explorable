@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { sound } from '../utils/sound';
 
 export function Act4TuitionSim() {
   const [firstBet, setFirstBet] = useState(5000);
   const [drawdownPct, setDrawdownPct] = useState(35);
   const [disciplined, setDisciplined] = useState(true);
+  const [raceStep, setRaceStep] = useState(20); // 0..20 (age 25..45)
+  const [isRacing, setIsRacing] = useState(false);
 
   const tuitionCost = Math.round((firstBet * drawdownPct) / 100);
   const smallTuitionCost = Math.round((5000 * drawdownPct) / 100);
@@ -12,7 +14,7 @@ export function Act4TuitionSim() {
   // Simulate 20-year wealth trajectory (age 25 -> 45), monthly contribution = 1500
   const { series25, series35, final25, final35 } = useMemo(() => {
     const monthlySave = 1500;
-    const annualRate = disciplined ? 0.075 : -0.02; // Disciplined diversified ~7.5% vs repeated chasing -2%
+    const annualRate = disciplined ? 0.075 : -0.02;
     const r = annualRate / 12;
 
     const runPath = (startAge: number) => {
@@ -24,7 +26,6 @@ export function Act4TuitionSim() {
           continue;
         }
         if (age === startAge) {
-          // Year 1-2 learning phase: start with small 5000 + absorb novice tuition
           wealth = 5000 * (1 - drawdownPct / 100);
           points.push(Math.round(wealth));
           continue;
@@ -47,6 +48,28 @@ export function Act4TuitionSim() {
     };
   }, [disciplined, drawdownPct]);
 
+  useEffect(() => {
+    if (!isRacing) return;
+    const timer = window.setInterval(() => {
+      setRaceStep((prev) => {
+        if (prev >= 20) {
+          setIsRacing(false);
+          sound.playSuccess();
+          return 20;
+        }
+        sound.playTick();
+        return prev + 1;
+      });
+    }, 150);
+    return () => window.clearInterval(timer);
+  }, [isRacing]);
+
+  const startRace = () => {
+    sound.playClick();
+    setRaceStep(0);
+    setIsRacing(true);
+  };
+
   // SVG path helpers
   const w = 560;
   const h = 200;
@@ -59,8 +82,15 @@ export function Act4TuitionSim() {
   const xAt = (idx: number) => padL + (idx / 20) * (w - padL - padR);
   const yAt = (val: number) => padT + ((maxVal - val) / maxVal) * (h - padT - padB);
 
-  const toPath = (arr: number[]) =>
-    arr.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(v).toFixed(1)}`).join(' ');
+  const toPath = (arr: number[], endIdx: number) =>
+    arr
+      .slice(0, endIdx + 1)
+      .map((v, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(v).toFixed(1)}`)
+      .join(' ');
+
+  const currentAge = 25 + raceStep;
+  const val25Now = series25[raceStep];
+  const val35Now = series35[raceStep];
 
   return (
     <section className="act-section" id="act-4">
@@ -75,6 +105,8 @@ export function Act4TuitionSim() {
       </p>
 
       <div className="sketch-card">
+        <div className="washi-tape" />
+
         <div className="slider-row" style={{ marginTop: 0 }}>
           <div className="slider-header">
             <span>① 初次入场试错本金</span>
@@ -171,18 +203,44 @@ export function Act4TuitionSim() {
           </div>
         </div>
 
-        {/* 25 vs 35 compound timeline chart */}
+        {/* 25 vs 35 compound race chart */}
         <div
           style={{
             background: '#FAF6EE',
             border: '2px solid var(--ink-border)',
             borderRadius: 12,
-            padding: '10px 8px 6px',
+            padding: '10px 8px 8px',
           }}
         >
-          <div style={{ fontSize: 12, fontWeight: 700, padding: '0 6px 6px', display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-            <span className="text-green">● 25 岁小仓位起步（45岁约 ¥{final25.toLocaleString()}）</span>
-            <span className="text-blue">● 35 岁理性起步（45岁约 ¥{final35.toLocaleString()}）</span>
+          <div
+            style={{
+              fontSize: 12,
+              fontWeight: 700,
+              padding: '0 6px 8px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <span className={disciplined ? 'text-green' : 'text-red'}>
+                ● 25岁起步（{currentAge}岁：¥{val25Now.toLocaleString()}）
+              </span>
+              <span className="text-blue">
+                ● 35岁起步（{currentAge}岁：¥{val35Now.toLocaleString()}）
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn"
+              style={{ padding: '4px 10px', fontSize: 12 }}
+              onClick={startRace}
+              disabled={isRacing}
+            >
+              {isRacing ? `🏃 赛跑中 (${currentAge}岁)...` : '▶️ 播放 20 年复利赛跑'}
+            </button>
           </div>
 
           <svg viewBox={`0 0 ${w} ${h}`} width="100%" style={{ display: 'block', height: 'auto' }}>
@@ -211,12 +269,23 @@ export function Act4TuitionSim() {
               </text>
             ))}
 
-            <path d={toPath(series35)} fill="none" stroke="#3B6FA0" strokeWidth="3" strokeDasharray="6 4" />
+            <path d={toPath(series35, raceStep)} fill="none" stroke="#3B6FA0" strokeWidth="3" strokeDasharray="6 4" />
             <path
-              d={toPath(series25)}
+              d={toPath(series25, raceStep)}
               fill="none"
               stroke={disciplined ? '#2E8B57' : '#D6453A'}
               strokeWidth="3.2"
+            />
+
+            {/* Racing dots */}
+            <circle cx={xAt(raceStep)} cy={yAt(val35Now)} r="4.5" fill="#3B6FA0" stroke="#FFFDF8" strokeWidth="1.5" />
+            <circle
+              cx={xAt(raceStep)}
+              cy={yAt(val25Now)}
+              r="5"
+              fill={disciplined ? '#2E8B57' : '#D6453A'}
+              stroke="#FFFDF8"
+              strokeWidth="1.5"
             />
           </svg>
         </div>

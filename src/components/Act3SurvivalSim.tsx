@@ -58,20 +58,94 @@ const MARGIN_ANNUAL_RATE = 0.075;
 const URGENT_DEADLINE_MONTH = 18;
 const MARGIN_CALL_RATIO = 1.3; // 130%
 
+/** Hand-drawn style expressive character SVG reacting to investor stress */
+function MoodAvatar({ mood }: { mood: 'calm' | 'nervous' | 'panic' | 'victory' }) {
+  const faceFill =
+    mood === 'victory' ? '#E6F4EC' : mood === 'panic' ? '#FDECEA' : mood === 'nervous' ? '#FEF4E2' : '#FFFDF8';
+
+  return (
+    <svg viewBox="0 0 64 64" width="52" height="52" style={{ flexShrink: 0 }} aria-hidden="true">
+      {/* Head circle */}
+      <circle cx="32" cy="34" r="22" fill={faceFill} stroke="#3A3532" strokeWidth="2.4" />
+      {/* Playful hair tuft */}
+      <path d="M 24 14 Q 30 6 35 12 Q 40 7 42 15" fill="none" stroke="#3A3532" strokeWidth="2.2" strokeLinecap="round" />
+
+      {mood === 'calm' && (
+        <g>
+          {/* Smiling closed/relaxed eyes */}
+          <path d="M 21 31 Q 24 28 27 31" fill="none" stroke="#3A3532" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M 37 31 Q 40 28 43 31" fill="none" stroke="#3A3532" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Warm smile */}
+          <path d="M 25 41 Q 32 47 39 41" fill="none" stroke="#2E8B57" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Rosy cheeks */}
+          <circle cx="19" cy="38" r="2.8" fill="#E09124" opacity="0.28" />
+          <circle cx="45" cy="38" r="2.8" fill="#E09124" opacity="0.28" />
+        </g>
+      )}
+
+      {mood === 'nervous' && (
+        <g>
+          <circle cx="24" cy="32" r="2.4" fill="#3A3532" />
+          <circle cx="40" cy="32" r="2.4" fill="#3A3532" />
+          {/* Worried brows */}
+          <path d="M 20 26 L 27 28" stroke="#3A3532" strokeWidth="2" strokeLinecap="round" />
+          <path d="M 44 26 L 37 28" stroke="#3A3532" strokeWidth="2" strokeLinecap="round" />
+          {/* Flat tense mouth */}
+          <path d="M 26 43 Q 32 40 38 43" fill="none" stroke="#3A3532" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Single sweat drop */}
+          <path d="M 49 20 Q 53 26 49 29 Q 45 26 49 20 Z" fill="#3B6FA0" opacity="0.85" />
+        </g>
+      )}
+
+      {mood === 'panic' && (
+        <g>
+          {/* Wide shocked eyes */}
+          <circle cx="24" cy="31" r="4.2" fill="#FFFDF8" stroke="#3A3532" strokeWidth="2" />
+          <circle cx="24" cy="31" r="1.5" fill="#3A3532" />
+          <circle cx="40" cy="31" r="4.2" fill="#FFFDF8" stroke="#3A3532" strokeWidth="2" />
+          <circle cx="40" cy="31" r="1.5" fill="#3A3532" />
+          {/* Wavy panic mouth */}
+          <path d="M 23 44 Q 27 40 32 44 T 41 44" fill="none" stroke="#D6453A" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Sweat drops */}
+          <path d="M 12 22 Q 15 27 12 30 Q 9 27 12 22 Z" fill="#3B6FA0" />
+          <path d="M 52 20 Q 55 25 52 28 Q 49 25 52 20 Z" fill="#3B6FA0" />
+        </g>
+      )}
+
+      {mood === 'victory' && (
+        <g>
+          {/* Happy eyes */}
+          <path d="M 20 32 Q 24 27 28 32" fill="none" stroke="#2E8B57" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M 36 32 Q 40 27 44 32" fill="none" stroke="#2E8B57" strokeWidth="2.5" strokeLinecap="round" />
+          {/* Big grin */}
+          <path d="M 24 40 Q 32 49 40 40 Z" fill="#2E8B57" stroke="#3A3532" strokeWidth="1.8" />
+          {/* Sparkles */}
+          <text x="48" y="20" fontSize="13">
+            ✨
+          </text>
+        </g>
+      )}
+    </svg>
+  );
+}
+
 export function Act3SurvivalSim() {
   const [universeId, setUniverseId] = useState<UniverseId>('classic');
   const [fundMode, setFundMode] = useState<FundMode>('urgent');
   const [assetQuality, setAssetQuality] = useState<AssetQuality>('good');
+  const [speed, setSpeed] = useState<1 | 2>(1);
 
   const [month, setMonth] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [exitMonth, setExitMonth] = useState<number | null>(null);
   const [exitEquity, setExitEquity] = useState<number | null>(null);
   const [activeEnding, setActiveEnding] = useState<EndingId | null>(null);
+  const [panicOnBadAsset, setPanicOnBadAsset] = useState(false);
   const [unlockedEndings, setUnlockedEndings] = useState<EndingId[]>([]);
   const [cardShake, setCardShake] = useState(false);
 
   const warnedRef = useRef(false);
+  const fanfarePlayedRef = useRef(false);
 
   const scenario = useMemo(
     () => MARKET_SCENARIOS.find((s) => s.id === universeId) ?? MARKET_SCENARIOS[0],
@@ -80,21 +154,19 @@ export function Act3SurvivalSim() {
 
   const priceSeries = assetQuality === 'good' ? scenario.goodSeries : BAD_ASSET_SERIES;
 
-  // Compute equity & maintenance margin ratio for a given month if still invested
   const computeSnapshot = (m: number) => {
     const price = priceSeries[m];
     if (fundMode === 'leverage') {
       const grossAsset = (INITIAL_EQUITY + LEVERAGE_BORROW) * price;
       const debt = LEVERAGE_BORROW * (1 + MARGIN_ANNUAL_RATE * (m / 12));
       const equity = Math.max(0, grossAsset - debt);
-      const marginRatio = grossAsset / debt; // e.g., 2.0 = 200%
+      const marginRatio = grossAsset / debt;
       return { equity, marginRatio, price };
     }
     const equity = INITIAL_EQUITY * price;
     return { equity, marginRatio: null as number | null, price };
   };
 
-  // Peak price up to current month (for drawdown detection)
   const peakPriceSoFar = useMemo(() => {
     let peak = 1;
     for (let i = 0; i <= month; i++) {
@@ -125,6 +197,14 @@ export function Act3SurvivalSim() {
     }
   }, [showPanicButton]);
 
+  // Fanfare when all 5 endings are unlocked for the first time
+  useEffect(() => {
+    if (unlockedEndings.length === 5 && !fanfarePlayedRef.current) {
+      fanfarePlayedRef.current = true;
+      setTimeout(() => sound.playFanfare(), 320);
+    }
+  }, [unlockedEndings.length]);
+
   const triggerEnding = (ending: EndingId, m: number, lockedEquity: number) => {
     setActiveEnding(ending);
     setUnlockedEndings((prev) => (prev.includes(ending) ? prev : [...prev, ending]));
@@ -144,6 +224,7 @@ export function Act3SurvivalSim() {
     setExitMonth(null);
     setExitEquity(null);
     setActiveEnding(null);
+    setPanicOnBadAsset(false);
     warnedRef.current = false;
   };
 
@@ -159,18 +240,19 @@ export function Act3SurvivalSim() {
 
   const handlePanicSell = () => {
     if (exitMonth !== null) return;
+    setPanicOnBadAsset(assetQuality === 'bad');
     triggerEnding('panic-sell', month, currentSnap.equity);
-    // Keep simulation running in grey ghost line so player sees what they missed!
   };
 
   // Pure time ticker
   useEffect(() => {
     if (!isRunning) return;
+    const intervalMs = speed === 2 ? 42 : 85;
     const timer = window.setInterval(() => {
       setMonth((prev) => (prev >= 120 ? 120 : prev + 1));
-    }, 85);
+    }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [isRunning]);
+  }, [isRunning, speed]);
 
   // Evaluate automatic market rules cleanly whenever month advances
   useEffect(() => {
@@ -179,7 +261,6 @@ export function Act3SurvivalSim() {
     if (exitMonth === null) {
       const snap = computeSnapshot(month);
 
-      // 1) Urgent deadline hit at month 18
       if (fundMode === 'urgent' && month === URGENT_DEADLINE_MONTH) {
         if (snap.equity < INITIAL_EQUITY) {
           triggerEnding('deadline', month, snap.equity);
@@ -189,14 +270,12 @@ export function Act3SurvivalSim() {
           sound.playStamp('warn');
         }
       } else if (
-        // 2) 2x leverage margin call <= 130%
         fundMode === 'leverage' &&
         snap.marginRatio !== null &&
         snap.marginRatio <= MARGIN_CALL_RATIO
       ) {
         triggerEnding('margin-call', month, snap.equity);
       } else if (month >= 120) {
-        // 3) Reached month 120 still invested
         setIsRunning(false);
         if (assetQuality === 'bad') {
           triggerEnding('bad-soil', month, snap.equity);
@@ -210,10 +289,38 @@ export function Act3SurvivalSim() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month, isRunning]);
 
+  // Dynamic news headline ticker reacting to market phase
+  const headline = useMemo(() => {
+    if (month === 0) {
+      return { tone: 'neutral', text: '📰 准备就绪：选好资金性质与标的质地，按下「开始 10 年模拟」进入市场。' };
+    }
+    if (exitMonth !== null) {
+      if (assetQuality === 'bad') {
+        return { tone: 'neutral', text: '📰 你已离场，灰虚线显示这只衰退个股后来一路阴跌……' };
+      }
+      return { tone: 'red', text: '📰 你已经提前出局了——灰虚线正在演完你错过的后续行情……' };
+    }
+    if (assetQuality === 'bad' && month > 40) {
+      return { tone: 'red', text: '📰 财报持续爆雷：这家公司主营萎缩、机构撤离，股价连创新低…' };
+    }
+    if (drawdownFromPeakPct <= -30) {
+      return { tone: 'red', text: '📰 极度恐慌！朋友圈都在晒割肉销户截图，大V高呼“这次真的不一样”！' };
+    }
+    if (drawdownFromPeakPct <= -18) {
+      return { tone: 'red', text: '📰 财经热搜：市场连续大跌！评论区一片哀嚎：“要不要先卖了避避风头？”' };
+    }
+    if (returnPct >= 50) {
+      return { tone: 'green', text: '📰 长期复利发力：曾经让你失眠的回撤，在拉长后的曲线里只是个小坑。' };
+    }
+    if (returnPct >= 20) {
+      return { tone: 'green', text: '📰 市场回暖：群里重新开始热闹，有人问“现在还能上车吗？”' };
+    }
+    return { tone: 'neutral', text: '📰 平淡震荡期：涨跌乏味，市场无人问津，考验耐心的时刻到了。' };
+  }, [month, exitMonth, assetQuality, drawdownFromPeakPct, returnPct]);
+
   // Life quality meter (0..100)
   const lifeMeter = useMemo(() => {
     if (fundMode === 'patient') {
-      // Unaffected idle money: stays calm in 92..100
       return Math.max(92, Math.min(100, Math.round(100 + Math.min(0, returnPct) * 0.12)));
     }
     if (fundMode === 'leverage') {
@@ -221,13 +328,21 @@ export function Act3SurvivalSim() {
       const stress = Math.min(0, returnPct) * 1.4;
       return Math.max(15, Math.min(100, Math.round(88 + stress)));
     }
-    // urgent money
     if (activeEnding === 'deadline') return 25;
     const stress = Math.min(0, returnPct) * 1.25;
     return Math.max(22, Math.min(100, Math.round(92 + stress)));
   }, [fundMode, returnPct, activeEnding]);
 
-  // SVG chart coordinate helpers
+  const avatarMood: 'calm' | 'nervous' | 'panic' | 'victory' =
+    activeEnding === 'survived'
+      ? 'victory'
+      : lifeMeter < 55 || activeEnding === 'margin-call' || activeEnding === 'deadline' || activeEnding === 'panic-sell'
+        ? 'panic'
+        : lifeMeter < 85
+          ? 'nervous'
+          : 'calm';
+
+  // SVG chart coordinates
   const chartW = 580;
   const chartH = 230;
   const padL = 44;
@@ -242,7 +357,6 @@ export function Act3SurvivalSim() {
   const xAt = (m: number) => padL + (m / 120) * innerW;
   const yAt = (val: number) => padT + ((maxY - Math.min(maxY, Math.max(minY, val))) / (maxY - minY)) * innerH;
 
-  // Build active path & post-exit ghost path
   const activeEndMonth = exitMonth !== null ? Math.min(month, exitMonth) : month;
   const activePath = useMemo(() => {
     const pts: string[] = [];
@@ -261,8 +375,8 @@ export function Act3SurvivalSim() {
     return pts.join(' ');
   }, [exitMonth, month, priceSeries]);
 
-  // Approximate price level where 2x leverage hits 130% margin call (~0.68..0.72 depending on interest)
   const approxMarginPrice = (MARGIN_CALL_RATIO * (1 + MARGIN_ANNUAL_RATE * (month / 12))) / 2;
+  const absDD = Math.abs(Math.round(drawdownFromPeakPct));
 
   return (
     <section className="act-section" id="act-3">
@@ -277,38 +391,67 @@ export function Act3SurvivalSim() {
       </p>
 
       <div className={`sketch-card ${cardShake ? 'shake' : ''}`}>
-        {/* Scenario universe selector */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 14 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-soft)' }}>市场剧本：</span>
-          {MARKET_SCENARIOS.map((sc) => (
-            <button
-              key={sc.id}
-              type="button"
-              className="btn"
-              style={{
-                padding: '5px 11px',
-                fontSize: 12,
-                background: universeId === sc.id ? 'var(--blue-soft)' : undefined,
-                borderColor: universeId === sc.id ? 'var(--blue)' : undefined,
-              }}
-              onClick={() => {
-                sound.playClick();
-                setUniverseId(sc.id);
-                resetSim();
-              }}
-            >
-              {sc.name}
-            </button>
-          ))}
+        <div className="washi-tape" />
+
+        {/* Scenario universe + Speed selector */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 8,
+            marginBottom: 10,
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-soft)' }}>剧本：</span>
+            {MARKET_SCENARIOS.map((sc) => (
+              <button
+                key={sc.id}
+                type="button"
+                className="btn"
+                style={{
+                  padding: '4px 10px',
+                  fontSize: 12,
+                  background: universeId === sc.id ? 'var(--blue-soft)' : undefined,
+                  borderColor: universeId === sc.id ? 'var(--blue)' : undefined,
+                }}
+                onClick={() => {
+                  sound.playClick();
+                  setUniverseId(sc.id);
+                  resetSim();
+                }}
+              >
+                {sc.name}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="btn"
+            style={{ padding: '4px 10px', fontSize: 12 }}
+            onClick={() => {
+              sound.playClick();
+              setSpeed((s) => (s === 1 ? 2 : 1));
+            }}
+            title="切换模拟播放速度"
+          >
+            ⏩ 速度：{speed}x
+          </button>
         </div>
 
-        <div style={{ fontSize: 12, color: 'var(--ink-soft)', marginBottom: 12 }}>
-          {assetQuality === 'good'
-            ? scenario.subtitle
-            : '当前标的为“持续衰退个股”：前期短暂诱多后，10 年震荡下跌近 80%。'}
+        {/* Live market headline ticker */}
+        <div
+          className={`news-ticker ${
+            headline.tone === 'red' ? 'tone-red' : headline.tone === 'green' ? 'tone-green' : ''
+          }`}
+        >
+          {headline.text}
         </div>
 
-        {/* SVG Chart (Mobile-first: chart on top, thumb controls below) */}
+        {/* SVG Chart */}
         <div
           style={{
             position: 'relative',
@@ -320,7 +463,6 @@ export function Act3SurvivalSim() {
           }}
         >
           <svg viewBox={`0 0 ${chartW} ${chartH}`} width="100%" style={{ display: 'block', height: 'auto' }}>
-            {/* Horizontal grid lines */}
             {[0.5, 1.0, 1.5, 2.0, 2.5].map((val) => (
               <g key={val}>
                 <line
@@ -338,7 +480,6 @@ export function Act3SurvivalSim() {
               </g>
             ))}
 
-            {/* Year ticks */}
             {[0, 2, 4, 6, 8, 10].map((yr) => (
               <text
                 key={yr}
@@ -352,7 +493,6 @@ export function Act3SurvivalSim() {
               </text>
             ))}
 
-            {/* Urgent deadline red vertical line (month 18) */}
             {fundMode === 'urgent' && (
               <g>
                 <line
@@ -376,7 +516,6 @@ export function Act3SurvivalSim() {
               </g>
             )}
 
-            {/* Leverage 130% margin call horizontal danger line */}
             {fundMode === 'leverage' && (
               <g>
                 <line
@@ -401,7 +540,6 @@ export function Act3SurvivalSim() {
               </g>
             )}
 
-            {/* Post-exit ghost trajectory */}
             {ghostPath && (
               <path
                 d={ghostPath}
@@ -413,7 +551,6 @@ export function Act3SurvivalSim() {
               />
             )}
 
-            {/* Active trajectory */}
             {activePath && (
               <path
                 d={activePath}
@@ -425,7 +562,6 @@ export function Act3SurvivalSim() {
               />
             )}
 
-            {/* Exit point marker */}
             {exitMonth !== null && (
               <g>
                 <circle
@@ -448,7 +584,6 @@ export function Act3SurvivalSim() {
               </g>
             )}
 
-            {/* Current head dot */}
             <circle
               cx={xAt(month)}
               cy={yAt(priceSeries[month])}
@@ -459,7 +594,6 @@ export function Act3SurvivalSim() {
             />
           </svg>
 
-          {/* Stamp overlay */}
           {activeEnding && (
             <div style={{ position: 'absolute', top: 14, right: 14 }}>
               <span className={`stamp-badge stamp-${ENDINGS[activeEnding].tone}`}>
@@ -469,11 +603,13 @@ export function Act3SurvivalSim() {
           )}
         </div>
 
-        {/* Tempting red panic sell button during severe drawdown */}
+        {/* Escalating tempting red panic-sell button */}
         {showPanicButton && (
           <div style={{ marginTop: 12 }}>
             <button type="button" className="btn-panic" onClick={handlePanicSell}>
-              🚨 已经从高点回撤 {Math.abs(Math.round(drawdownFromPeakPct))}% 了！扛不住了，我要卖出！
+              {absDD >= 30
+                ? `🚨 暴跌 ${absDD}%！群里都在割肉了，扛不住了，我要卖出！`
+                : `😰 已经从高点回撤 ${absDD}% 了！扛不住了，我要卖出！`}
             </button>
           </div>
         )}
@@ -519,24 +655,33 @@ export function Act3SurvivalSim() {
           </div>
         </div>
 
-        {/* Life quality bar */}
-        <div style={{ marginBottom: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 700, marginBottom: 5 }}>
-            <span>
-              日常生活安心条：
-              {lifeMeter >= 85 ? ' 🍵 稳稳喝茶' : lifeMeter >= 55 ? ' 😰 开始失眠盯盘' : ' 💔 严重影响生活'}
-            </span>
-            <span>{lifeMeter}%</span>
-          </div>
-          <div className="meter-track">
-            <div
-              className="meter-fill"
-              style={{
-                width: `${lifeMeter}%`,
-                backgroundColor:
-                  lifeMeter >= 80 ? 'var(--green)' : lifeMeter >= 50 ? 'var(--amber)' : 'var(--red)',
-              }}
-            />
+        {/* Expressive mood avatar + life quality meter */}
+        <div className="mood-row">
+          <MoodAvatar mood={avatarMood} />
+          <div style={{ flex: 1 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 700, marginBottom: 5 }}>
+              <span>
+                日常生活安心条：
+                {avatarMood === 'victory'
+                  ? ' 🎉 稳稳穿越牛熊！'
+                  : lifeMeter >= 85
+                    ? ' 🍵 稳稳喝茶睡大觉'
+                    : lifeMeter >= 55
+                      ? ' 😰 半夜刷行情失眠'
+                      : ' 💔 心态与生活全乱套'}
+              </span>
+              <span>{lifeMeter}%</span>
+            </div>
+            <div className="meter-track">
+              <div
+                className="meter-fill"
+                style={{
+                  width: `${lifeMeter}%`,
+                  backgroundColor:
+                    lifeMeter >= 80 ? 'var(--green)' : lifeMeter >= 50 ? 'var(--amber)' : 'var(--red)',
+                }}
+              />
+            </div>
           </div>
         </div>
 
@@ -642,8 +787,16 @@ export function Act3SurvivalSim() {
             }`}
             style={{ marginBottom: 8 }}
           >
-            <strong>{ENDINGS[activeEnding].title}</strong>
-            <div style={{ marginTop: 4 }}>{ENDINGS[activeEnding].desc}</div>
+            <strong>
+              {activeEnding === 'panic-sell' && panicOnBadAsset
+                ? '💡 惊喜彩蛋：你在“衰退垃圾股”上果断止损了！'
+                : ENDINGS[activeEnding].title}
+            </strong>
+            <div style={{ marginTop: 4 }}>
+              {activeEnding === 'panic-sell' && panicOnBadAsset
+                ? '承认选错烂标的并及时止损，其实救了你一命！但如果是优质宽基指数，暴跌时手抖卖出往往就倒在了黎明前——切换回「优质分散资产」再试一次看看！'
+                : ENDINGS[activeEnding].desc}
+            </div>
           </div>
         )}
 
@@ -662,6 +815,17 @@ export function Act3SurvivalSim() {
               );
             })}
           </div>
+
+          {unlockedEndings.length === 5 && (
+            <div className="celebration-banner">
+              <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--green)' }}>
+                🏆 恭喜解锁全部 5 个结局 · 称号：「资本觉醒者」
+              </div>
+              <div style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 4 }}>
+                你已经亲手踩完了期限、杠杆、选品和心态四大坑——在模拟世界交完这些学费，现实里就能少走一大截弯路！
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

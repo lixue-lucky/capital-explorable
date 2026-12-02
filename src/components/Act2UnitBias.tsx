@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import { sound } from '../utils/sound';
 
+const RULE72_PRESETS = [
+  { label: '定期存款 2%', rate: 2 },
+  { label: '稳健理财 5%', rate: 5 },
+  { label: '宽基参考 8%', rate: 8 },
+  { label: '优秀策略 12%', rate: 12 },
+];
+
 export function Act2UnitBias() {
   const [investAmount, setInvestAmount] = useState(5000);
   const [changePct, setChangePct] = useState(15);
   const [swappedEfficiency, setSwappedEfficiency] = useState(false);
+  const [rule72Rate, setRule72Rate] = useState(8);
 
   const cheapPrice = 2;
   const priceyPrice = 250;
@@ -19,6 +27,11 @@ export function Act2UnitBias() {
   const linRate = 0.2;
   const zhouPrincipal = 100000;
   const zhouRate = 0.05;
+
+  // Rule of 72 calculations
+  const yearsToDouble = (72 / rule72Rate).toFixed(1);
+  const valueIn20Years = Math.round(10000 * Math.pow(1 + rule72Rate / 100, 20));
+  const barPct = Math.min(100, Math.round((valueIn20Years / 100000) * 100));
 
   return (
     <section className="act-section" id="act-2">
@@ -73,13 +86,11 @@ export function Act2UnitBias() {
         </div>
 
         <div className="option-grid cols-2" style={{ marginTop: 16 }}>
-          {/* Cheap unit card */}
           <div className="stat-box" style={{ background: '#FFFDF8' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong>低价股 A（¥2 / 股）</strong>
               <span style={{ fontSize: 12, color: 'var(--ink-soft)' }}>买到 {cheapShares.toLocaleString()} 股</span>
             </div>
-            {/* Visual dense tiny slices */}
             <div
               style={{
                 display: 'grid',
@@ -111,13 +122,11 @@ export function Act2UnitBias() {
             </div>
           </div>
 
-          {/* Expensive unit card */}
           <div className="stat-box" style={{ background: '#FFFDF8' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong>高价股 B（¥250 / 股）</strong>
               <span style={{ fontSize: 12, color: 'var(--ink-soft)' }}>买到 {priceyShares.toLocaleString()} 股</span>
             </div>
-            {/* Visual fewer large blocks */}
             <div
               style={{
                 display: 'grid',
@@ -200,6 +209,71 @@ export function Act2UnitBias() {
               ? '看！同等本金下，决定结果的从来是你的“资金效率”。'
               : '点击按钮，看看同样本金谁跑得更快。'}
           </span>
+        </div>
+
+        {/* Bonus practical tool: Rule of 72 */}
+        <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1.5px dashed rgba(58,53,50,0.22)' }}>
+          <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 6 }}>
+            🧮 附赠实用心算神器：「72 法则」翻倍速算器
+          </div>
+          <div style={{ fontSize: 13, color: 'var(--ink-soft)', marginBottom: 10 }}>
+            想知道你的钱多久能翻一倍？记住口诀：<strong>翻倍年数 ≈ 72 ÷ 年化收益率(%)</strong>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+            {RULE72_PRESETS.map((p) => (
+              <button
+                key={p.rate}
+                type="button"
+                className="btn"
+                style={{
+                  padding: '4px 10px',
+                  fontSize: 12,
+                  background: rule72Rate === p.rate ? 'var(--amber-soft)' : undefined,
+                  borderColor: rule72Rate === p.rate ? 'var(--amber)' : undefined,
+                }}
+                onClick={() => {
+                  sound.playClick();
+                  setRule72Rate(p.rate);
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="slider-row" style={{ margin: '8px 0 12px' }}>
+            <div className="slider-header">
+              <span>长期年化收益率</span>
+              <span className="slider-value">{rule72Rate}%</span>
+            </div>
+            <input
+              type="range"
+              min={2}
+              max={15}
+              step={1}
+              value={rule72Rate}
+              onChange={(e) => {
+                sound.playTick();
+                setRule72Rate(Number(e.target.value));
+              }}
+            />
+          </div>
+
+          <div className="stat-grid" style={{ marginBottom: 10 }}>
+            <div className="stat-box">
+              <div className="stat-label">本金翻一倍大约需要</div>
+              <div className="stat-val text-amber">{yearsToDouble} 年</div>
+            </div>
+            <div className="stat-box">
+              <div className="stat-label">¥10,000 复利 20 年变成</div>
+              <div className="stat-val text-green">¥{valueIn20Years.toLocaleString()}</div>
+            </div>
+          </div>
+
+          <div className="meter-track" title="20 年后相对 ¥100,000 的进度条">
+            <div className="meter-fill" style={{ width: `${barPct}%`, backgroundColor: 'var(--green)' }} />
+          </div>
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { InitialGuess } from './Act1SeedIntro';
 import { sound } from '../utils/sound';
 
 const DEFAULT_RULES = [
@@ -9,7 +10,26 @@ const DEFAULT_RULES = [
   '坚持长期分散思维，不对单一衰退标的盲目死扛',
 ];
 
-export function Act5CapitalCard() {
+const GUESS_RECAP: Record<Exclude<InitialGuess, null>, { label: string; note: string }> = {
+  amount: {
+    label: 'A. 本金太少',
+    note: '做完前面 3 个实验再回头看：其实几千块就能起步练“资金效率”，真正决定生死的往往是期限、杠杆和心态！',
+  },
+  time: {
+    label: 'B. 期限太短',
+    note: '你的开场直觉很准！同时别忘了第 3 幕的“衰退垃圾股”彩蛋——长期限必须配上好资产与复盘，才能真正滚出雪球。',
+  },
+  cognition: {
+    label: 'C. 缺乏认知',
+    note: '你一开场就抓住了核心！而建立认知最划算的方式，就是先守好应急金、用输得起的小钱尽早开始低成本实战与复盘。',
+  },
+};
+
+interface Act5Props {
+  initialGuess: InitialGuess;
+}
+
+export function Act5CapitalCard({ initialGuess }: Act5Props) {
   const [noHighDebt, setNoHighDebt] = useState(true);
   const [hasEmergencyFund, setHasEmergencyFund] = useState(true);
 
@@ -23,6 +43,10 @@ export function Act5CapitalCard() {
   const [exportStatus, setExportStatus] = useState<string | null>(null);
 
   const monthlySurplus = Math.max(0, monthlyIncome - monthlyExpense);
+  const emergencyTarget6m = monthlyExpense * 6;
+  const monthsToBuildEmergency =
+    monthlySurplus > 0 ? Math.ceil(emergencyTarget6m / monthlySurplus) : null;
+
   const monthlyCapital = Math.round((monthlySurplus * investRatio) / 100);
   const yearlyCapital = monthlyCapital * 12;
 
@@ -42,7 +66,9 @@ export function Act5CapitalCard() {
       return {
         tone: 'amber' as const,
         stamp: '先存应急粮',
-        text: '请先用每月结余攒够 3~6 个月必要生活费放进高流动性安全桶，应急粮草备齐后再开始种“资本种子”。',
+        text: `按你每月 ¥${monthlyExpense.toLocaleString()} 的必要支出，建议先存够 6 个月应急金（¥${emergencyTarget6m.toLocaleString()}）${
+          monthsToBuildEmergency ? `——按当前结余大约 ${monthsToBuildEmergency} 个月就能攒齐` : ''
+        }，备齐粮草再种“资本种子”。`,
       };
     }
     if (monthlySurplus === 0) {
@@ -71,14 +97,17 @@ export function Act5CapitalCard() {
     setCheckedRules((prev) => prev.map((v, i) => (i === idx ? !v : v)));
   };
 
-  /** Render warm-paper sketch card to 2x HiDPI PNG purely on client Canvas */
+  /** Render warm-paper sketch card with mini tree illustration & date stamp to HiDPI PNG */
   const handleDownloadCard = () => {
     sound.playStamp('good');
     const selectedRules = DEFAULT_RULES.filter((_, i) => checkedRules[i]);
     if (customRule.trim()) selectedRules.push(customRule.trim());
 
-    const width = 900;
-    const height = 1040 + Math.max(0, selectedRules.length - 5) * 44;
+    const today = new Date();
+    const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
+
+    const width = 920;
+    const height = 1080 + Math.max(0, selectedRules.length - 5) * 46;
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -90,7 +119,7 @@ export function Act5CapitalCard() {
     ctx.fillRect(0, 0, width, height);
 
     // Subtle dot grid
-    ctx.fillStyle = 'rgba(58, 53, 50, 0.09)';
+    ctx.fillStyle = 'rgba(58, 53, 50, 0.08)';
     for (let x = 24; x < width; x += 24) {
       for (let y = 24; y < height; y += 24) {
         ctx.beginPath();
@@ -100,10 +129,10 @@ export function Act5CapitalCard() {
     }
 
     // Outer card with hard shadow
-    const cx = 44;
-    const cy = 44;
-    const cw = width - 88;
-    const ch = height - 88;
+    const cx = 46;
+    const cy = 48;
+    const cw = width - 92;
+    const ch = height - 96;
     ctx.fillStyle = '#3A3532';
     ctx.beginPath();
     ctx.roundRect(cx + 8, cy + 8, cw, ch, 24);
@@ -117,24 +146,35 @@ export function Act5CapitalCard() {
     ctx.fill();
     ctx.stroke();
 
+    // Decorative top washi tape
+    ctx.save();
+    ctx.translate(width / 2, cy);
+    ctx.rotate(-0.025);
+    ctx.fillStyle = 'rgba(224, 145, 36, 0.32)';
+    ctx.fillRect(-85, -14, 170, 28);
+    ctx.restore();
+
     // Header badge & title
-    ctx.fillStyle = '#E09124';
-    ctx.font = 'bold 22px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('钱 ≠ 资本 · 交互实验纪念卡', cx + 44, cy + 68);
+    ctx.fillStyle = '#D98218';
+    ctx.font = 'bold 21px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(`钱 ≠ 资本 · 交互实验纪念卡   |   ${dateStr}`, cx + 44, cy + 68);
 
     ctx.fillStyle = '#2B2826';
     ctx.font = 'bold 40px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('我的起步资本与个人底线', cx + 44, cy + 124);
+    ctx.fillText('我的起步资本与个人底线', cx + 44, cy + 126);
 
     // Stamp on top-right
     ctx.save();
-    ctx.translate(cx + cw - 150, cy + 106);
+    ctx.translate(cx + cw - 150, cy + 108);
     ctx.rotate(-0.08);
     const stampColor =
       diagnosis.tone === 'green' ? '#2E8B57' : diagnosis.tone === 'red' ? '#D6453A' : '#D98218';
+    ctx.fillStyle =
+      diagnosis.tone === 'green' ? '#E6F4EC' : diagnosis.tone === 'red' ? '#FDECEA' : '#FEF4E2';
+    ctx.fillRect(-108, -30, 216, 60);
     ctx.strokeStyle = stampColor;
     ctx.lineWidth = 5;
-    ctx.strokeRect(-105, -28, 210, 56);
+    ctx.strokeRect(-108, -30, 216, 60);
     ctx.fillStyle = stampColor;
     ctx.font = 'bold 26px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textAlign = 'center';
@@ -147,8 +187,8 @@ export function Act5CapitalCard() {
     ctx.setLineDash([8, 8]);
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(cx + 44, cy + 158);
-    ctx.lineTo(cx + cw - 44, cy + 158);
+    ctx.moveTo(cx + 44, cy + 162);
+    ctx.lineTo(cx + cw - 44, cy + 162);
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -157,35 +197,35 @@ export function Act5CapitalCard() {
     ctx.strokeStyle = '#3A3532';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(cx + 44, cy + 186, cw - 88, 170, 16);
+    ctx.roundRect(cx + 44, cy + 190, cw - 88, 195, 16);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#645D56';
-    ctx.font = 'bold 22px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('每年可投入的长期闲钱', cx + 76, cy + 232);
-    ctx.fillText('计划锁定年限', cx + 470, cy + 232);
+    ctx.font = 'bold 21px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('每年可投入的长期闲钱', cx + 76, cy + 236);
+    ctx.fillText('计划锁定年限', cx + 476, cy + 236);
 
     ctx.fillStyle = isReady ? '#2E8B57' : '#D98218';
     ctx.font = 'bold 48px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(`¥${yearlyCapital.toLocaleString()}`, cx + 76, cy + 296);
+    ctx.fillText(`¥${yearlyCapital.toLocaleString()}`, cx + 76, cy + 298);
     ctx.fillStyle = '#2B2826';
-    ctx.fillText(lockYears === 10 ? '10 年以上' : `${lockYears} 年`, cx + 470, cy + 296);
+    ctx.fillText(lockYears === 10 ? '10 年以上' : `${lockYears} 年`, cx + 476, cy + 298);
 
     ctx.fillStyle = '#645D56';
-    ctx.font = '20px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '19px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText(
-      `安全垫状态：${noHighDebt ? '无高息负债 ✓' : '待清高息债 !'}   |   ${hasEmergencyFund ? '3-6月应急金已备齐 ✓' : '待补应急金 !'}`,
+      `6 个月应急安全线：¥${emergencyTarget6m.toLocaleString()}   |   ${noHighDebt ? '无高息债 ✓' : '待清高息债 !'}   |   ${hasEmergencyFund ? '应急金齐 ✓' : '待补应急金 !'}`,
       cx + 76,
-      cy + 336
+      cy + 350
     );
 
     // Checklist section
     ctx.fillStyle = '#2B2826';
     ctx.font = 'bold 28px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('我的个人投资底线清单', cx + 44, cy + 422);
+    ctx.fillText('我的个人投资底线清单', cx + 44, cy + 448);
 
-    let y = cy + 474;
+    let y = cy + 500;
     ctx.font = '23px "PingFang SC", "Microsoft YaHei", sans-serif';
     if (selectedRules.length === 0) {
       ctx.fillStyle = '#645D56';
@@ -199,6 +239,28 @@ export function Act5CapitalCard() {
         y += 48;
       });
     }
+
+    // Mini hand-drawn tree doodle at bottom-right
+    const tx = cx + cw - 92;
+    const ty = cy + ch - 180;
+    ctx.strokeStyle = '#5C4433';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty + 32);
+    ctx.lineTo(tx, ty - 6);
+    ctx.stroke();
+    ctx.fillStyle = '#2E8B57';
+    ctx.strokeStyle = '#3A3532';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(tx, ty - 22, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FEF4E2';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('¥', tx, ty - 16);
+    ctx.textAlign = 'left';
 
     // Bottom quote + signature
     const footY = cy + ch - 110;
@@ -221,10 +283,10 @@ export function Act5CapitalCard() {
     ctx.fillText('注：本卡片仅作科普备忘与自我约束，不构成任何投资建议。', cx + 44, footY + 82);
 
     const link = document.createElement('a');
-    link.download = '我的起步资本卡片.png';
+    link.download = `我的起步资本卡片-${dateStr}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
-    setExportStatus('已生成并下载《我的起步资本卡片.png》！');
+    setExportStatus(`已保存《我的起步资本卡片-${dateStr}.png》！`);
     setTimeout(() => setExportStatus(null), 4000);
   };
 
@@ -233,12 +295,22 @@ export function Act5CapitalCard() {
       <div className="act-label">第 5 幕 · 落回现实</div>
       <h2>先过财务安全垫体检，再算你的“起步资本”</h2>
 
+      {/* Echo back user's Act 1 initial guess! */}
+      {initialGuess && (
+        <div className="callout" style={{ background: 'var(--blue-soft)', borderLeftColor: 'var(--blue)' }}>
+          <strong>🔍 回看你第 1 幕的直觉（你当时选了 {GUESS_RECAP[initialGuess].label}）：</strong>
+          <div style={{ marginTop: 4, fontSize: 14 }}>{GUESS_RECAP[initialGuess].note}</div>
+        </div>
+      )}
+
       <p className="prose">
         读完一篇科普很容易热血沸腾，第二天又忘了。花 30 秒，先给自己做一次<strong>财务安全垫体检</strong>，再看看你今天其实已经拥有多少真正的起步资本。
         <span style={{ fontSize: 13, color: 'var(--ink-soft)' }}>（所有数字仅在你浏览器本地计算，绝不上传）</span>
       </p>
 
       <div className="sketch-card">
+        <div className="washi-tape" />
+
         <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 10 }}>
           第一步：两道财务安全垫闸门（先守底线，再谈资本）
         </div>
@@ -267,7 +339,8 @@ export function Act5CapitalCard() {
             }}
           />
           <span>
-            <strong>已留足 3 ~ 6 个月必要生活费作为应急备用金</strong>（这是过冬的粮草，绝不拿去承受剧烈波动）
+            <strong>已留足 3 ~ 6 个月必要生活费作为应急备用金</strong>（按下方支出算，6 个月安全线约{' '}
+            <strong className="text-blue">¥{emergencyTarget6m.toLocaleString()}</strong>）
           </span>
         </label>
 

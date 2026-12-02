@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Act1SeedIntro, type InitialGuess } from './components/Act1SeedIntro';
 import { Act2UnitBias } from './components/Act2UnitBias';
 import { Act3SurvivalSim } from './components/Act3SurvivalSim';
@@ -6,9 +6,33 @@ import { Act4TuitionSim } from './components/Act4TuitionSim';
 import { Act5CapitalCard } from './components/Act5CapitalCard';
 import { sound } from './utils/sound';
 
+const NAV_ITEMS = [
+  { id: 'act-1', label: '① 破冰' },
+  { id: 'act-2', label: '② 单价' },
+  { id: 'act-3', label: '③ 存活' },
+  { id: 'act-4', label: '④ 学费' },
+  { id: 'act-5', label: '⑤ 底线' },
+];
+
 export function App() {
   const [muted, setMuted] = useState(false);
   const [initialGuess, setInitialGuess] = useState<InitialGuess>(null);
+  const [scrollPct, setScrollPct] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - doc.clientHeight;
+      if (maxScroll <= 0) {
+        setScrollPct(0);
+        return;
+      }
+      setScrollPct(Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100))));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const toggleSound = () => {
     const nextMuted = !muted;
@@ -21,24 +45,44 @@ export function App() {
 
   return (
     <div className="page-shell">
-      {/* Sticky header with sound toggle */}
+      {/* Sticky header with chapter jump + sound toggle + reading progress bar */}
       <header className="top-bar">
-        <span className="top-bar-title">钱 ≠ 资本 · 交互科普实验</span>
-        <button
-          type="button"
-          className={`sound-btn ${muted ? 'is-muted' : ''}`}
-          onClick={toggleSound}
-          aria-pressed={muted}
-          title={muted ? '开启微音效' : '关闭微音效'}
-        >
-          <span>{muted ? '🔇' : '🔊'}</span>
-          <span>{muted ? '已静音' : '音效开'}</span>
-        </button>
+        <div className="top-bar-row">
+          <span className="top-bar-title">钱 ≠ 资本 · 交互实验</span>
+
+          <nav className="top-nav-dots" aria-label="章节快速导航">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className="nav-pill"
+                onClick={() => sound.playClick()}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <button
+            type="button"
+            className={`sound-btn ${muted ? 'is-muted' : ''}`}
+            onClick={toggleSound}
+            aria-pressed={muted}
+            title={muted ? '开启微音效' : '关闭微音效'}
+          >
+            <span>{muted ? '🔇' : '🔊'}</span>
+            <span>{muted ? '已静音' : '音效开'}</span>
+          </button>
+        </div>
+
+        <div className="read-progress-track" aria-hidden="true">
+          <div className="read-progress-fill" style={{ width: `${scrollPct}%` }} />
+        </div>
       </header>
 
       {/* Hero */}
       <div className="hero">
-        <span className="hero-badge">Explorable Explanation · 中文原创交互实验</span>
+        <span className="hero-badge">Explorable Explanation · 中文原创交互实验 v1.1</span>
         <h1>钱 ≠ 资本：一个关于本金、时间与认知的交互实验</h1>
         <p className="hero-sub">
           不说教，也不画饼。用 6 分钟亲手调滑块、体验 130% 强平红线与暴跌心态考验，看看一堆普通人的钱，到底是怎么进化成“资本”的。
@@ -54,7 +98,7 @@ export function App() {
         <Act2UnitBias />
         <Act3SurvivalSim />
         <Act4TuitionSim />
-        <Act5CapitalCard />
+        <Act5CapitalCard initialGuess={initialGuess} />
       </main>
 
       {/* Epilogue & Footer */}
