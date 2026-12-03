@@ -38,7 +38,7 @@ export const CHARACTER_META: Record<
     rule: '借入 1 倍资金（年息 7.5%），维持担保比例 ≤130% 立刻爆仓',
   },
   fox: {
-    name: '追高小韭',
+    name: '追涨杀跌小韭',
     role: '追涨杀跌散户',
     color: '#2E8B57',
     softBg: '#FEF4E2',
