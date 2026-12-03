@@ -408,7 +408,7 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
                   setSubTab('debt');
                 }}
               >
-                🔍 顺便体检一下「借钱投资」→
+                🔍 体验「借钱投资」→
               </button>
               {month >= 120 && (
                 <button
