@@ -24,14 +24,14 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
   const bothPulled = pulledLeft && pulledRight;
 
   const pullMachine = (side: 'left' | 'right') => {
-    sound.playLever();
+    sound.playPop(1.2);
     setShakingSide(side);
     window.setTimeout(() => {
       setShakingSide(null);
       if (side === 'left') setPulledLeft(true);
       else setPulledRight(true);
       setBurstKey((k) => k + 1);
-      sound.playCoinCascade(4);
+      sound.playMarimba(880);
     }, 220);
   };
 
@@ -47,7 +47,7 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
             borderColor: tab === 'efficiency' ? 'var(--amber)' : undefined,
           }}
           onClick={() => {
-            sound.playClick();
+            sound.playPop(1.0);
             setTab('efficiency');
           }}
         >
@@ -61,7 +61,7 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
             borderColor: tab === 'unit' ? 'var(--amber)' : undefined,
           }}
           onClick={() => {
-            sound.playClick();
+            sound.playPop(1.0);
             setTab('unit');
           }}
         >
@@ -83,7 +83,7 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
               <button
                 type="button"
                 onClick={() => {
-                  sound.playCoin();
+                  sound.playPop(1.05);
                   setPicked('left');
                 }}
                 style={{
@@ -132,7 +132,7 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
               <button
                 type="button"
                 onClick={() => {
-                  sound.playClick();
+                  sound.playPop(1.05);
                   setPicked('right');
                 }}
                 style={{
@@ -189,9 +189,9 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
                     setEqualized(next);
                     if (next) {
                       setBurstKey((k) => k + 1);
-                      sound.playCoinCascade(5);
+                      sound.playFlip();
                     } else {
-                      sound.playClick();
+                      sound.playPop(0.9);
                     }
                   }}
                 >
@@ -319,7 +319,7 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
               type="button"
               className="btn btn-primary"
               onClick={() => {
-                sound.playClick();
+                sound.playPop(1.0);
                 setTab('unit');
               }}
             >
@@ -331,7 +331,7 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
             type="button"
             className={`btn ${tab === 'unit' && bothPulled ? 'btn-green' : tab === 'efficiency' && equalized ? '' : 'btn-green'}`}
             onClick={() => {
-              sound.playPageTurn();
+              sound.playPop(1.0);
               onNext();
             }}
           >

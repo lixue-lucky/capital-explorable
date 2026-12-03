@@ -85,31 +85,31 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
   const addNever = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || neverItems.includes(trimmed) || neverItems.length >= 3) return;
-    sound.playClick();
+    sound.playPop(1.05);
     setNeverItems((prev) => [...prev, trimmed]);
     setNeverDraft('');
   };
 
   const removeNever = (idx: number) => {
-    sound.playClick();
+    sound.playPop(0.9);
     setNeverItems((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const addMust = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || mustItems.includes(trimmed) || mustItems.length >= 3) return;
-    sound.playClick();
+    sound.playPop(1.05);
     setMustItems((prev) => [...prev, trimmed]);
     setMustDraft('');
   };
 
   const removeMust = (idx: number) => {
-    sound.playClick();
+    sound.playPop(0.9);
     setMustItems((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const handleDownloadCard = () => {
-    sound.playStamp('good');
+    sound.playChord([523.25, 659.25, 783.99, 1046.5], 65);
     const today = new Date();
     const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
 
@@ -650,7 +650,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
             type="button"
             className="btn btn-sm"
             onClick={() => {
-              sound.playPageTurn();
+              sound.playPop(1.0);
               onRestart();
             }}
           >

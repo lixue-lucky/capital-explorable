@@ -1,9 +1,10 @@
-// Warm acoustic-inspired Web Audio API foley engine (zero external assets)
+// Pure Web Audio API SoundManager (zero external assets, sine & triangle waves only)
 
-class SoundEngine {
+class SoundManager {
   private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
   private muted = false;
-  private lastTickTime = 0;
+  private lastTickMs = 0;
 
   public isMuted(): boolean {
     return this.muted;
@@ -11,9 +12,15 @@ class SoundEngine {
 
   public setMuted(next: boolean): void {
     this.muted = next;
+    if (this.masterGain && this.ctx) {
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setValueAtTime(next ? 0.0001 : 0.2, now);
+    }
   }
 
-  private getContext(): AudioContext | null {
+  /** Lazy-init AudioContext strictly on user gesture to avoid Safari / WeChat autoplay warnings */
+  private ensureReady(): { ctx: AudioContext; out: GainNode } | null {
     if (this.muted || typeof window === 'undefined') return null;
     try {
       if (!this.ctx) {
@@ -23,155 +30,176 @@ class SoundEngine {
             .webkitAudioContext;
         if (!AudioCtx) return null;
         this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+        this.masterGain.connect(this.ctx.destination);
       }
       if (this.ctx.state === 'suspended') {
         void this.ctx.resume();
       }
-      return this.ctx;
+      if (!this.masterGain) return null;
+      return { ctx: this.ctx, out: this.masterGain };
     } catch {
       return null;
     }
   }
 
-  /** Helper: warm low-pass filtered pluck/marimba note */
-  private playWarmTone(
-    freq: number,
-    startTime: number,
-    duration: number,
-    peakGain = 0.08,
-    type: OscillatorType = 'sine',
-    endFreq?: number
-  ): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
+  /**
+   * 1. Bubble / light wooden pop
+   * sine wave sweeping 320*pitch -> 580*pitch over 80ms with clean ADSR
+   */
+  public playPop(pitch = 1.0): void {
+    if (this.muted) return;
+    const ready = this.ensureReady();
+    if (!ready) return;
+    const { ctx, out } = ready;
+    const now = ctx.currentTime;
 
     const osc = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(320 * pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(580 * pitch, now + 0.08);
 
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, startTime);
-    if (endFreq !== undefined) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
-    }
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.55, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
 
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1800, startTime);
-
-    gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(startTime);
-    osc.stop(startTime + duration + 0.02);
+    osc.connect(gain);
+    gain.connect(out);
+    osc.start(now);
+    osc.stop(now + 0.095);
   }
 
-  /** Soft wooden marimba tap */
-  public playClick(): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    this.playWarmTone(440, now, 0.055, 0.07, 'sine', 310);
+  /**
+   * 2. Warm wooden marimba note
+   * triangle fundamental + soft sine octave overtone, ~210ms decay
+   */
+  public playMarimba(freq: number, delaySec = 0): void {
+    if (this.muted) return;
+    const ready = this.ensureReady();
+    if (!ready) return;
+    const { ctx, out } = ready;
+    const start = ctx.currentTime + delaySec;
+
+    // Fundamental triangle
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, start);
+
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.linearRampToValueAtTime(0.62, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+
+    osc.connect(gain);
+    gain.connect(out);
+    osc.start(start);
+    osc.stop(start + 0.235);
+
+    // Subtle sine octave overtone
+    const overtone = ctx.createOscillator();
+    const overGain = ctx.createGain();
+    overtone.type = 'sine';
+    overtone.frequency.setValueAtTime(freq * 2, start);
+
+    overGain.gain.setValueAtTime(0.001, start);
+    overGain.gain.linearRampToValueAtTime(0.16, start + 0.008);
+    overGain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+
+    overtone.connect(overGain);
+    overGain.connect(out);
+    overtone.start(start);
+    overtone.stop(start + 0.155);
   }
 
-  /** Gentle throttled tick for range sliders */
-  public playTick(): void {
-    const nowMs = Date.now();
-    if (nowMs - this.lastTickTime < 60) return;
-    this.lastTickTime = nowMs;
-    const ctx = this.getContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    this.playWarmTone(620, now, 0.03, 0.035, 'sine', 480);
-  }
-
-  /** Warm bell-like coin chime (pentatonic sweet overtone) */
-  public playCoin(pitchShift = 1): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    this.playWarmTone(880 * pitchShift, now, 0.16, 0.065, 'sine');
-    this.playWarmTone(1318.5 * pitchShift, now + 0.045, 0.22, 0.055, 'sine');
-  }
-
-  /** Gentle cascading coin chimes */
-  public playCoinCascade(count = 5): void {
-    const ratios = [1, 1.122, 1.26, 1.498, 1.682, 2];
-    for (let i = 0; i < count; i++) {
-      const ratio = ratios[i % ratios.length];
-      window.setTimeout(() => {
-        this.playCoin(ratio * 0.85);
-      }, i * 70);
-    }
-  }
-
-  /** Soft mechanical wooden lever clunk */
-  public playLever(): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    this.playWarmTone(240, now, 0.09, 0.09, 'triangle', 125);
-    this.playWarmTone(360, now + 0.06, 0.06, 0.05, 'sine', 260);
-  }
-
-  /** Plucked string snap for 130% tightrope break (dramatic without harshness) */
-  public playSnap(): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    this.playWarmTone(420, now, 0.24, 0.12, 'triangle', 95);
-    this.playWarmTone(210, now + 0.02, 0.28, 0.1, 'sine', 68);
-  }
-
-  /** Soft low rumble for storm / drawdown */
-  public playStorm(): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    this.playWarmTone(155, now, 0.28, 0.11, 'sine', 78);
-    this.playWarmTone(116, now + 0.05, 0.3, 0.08, 'triangle', 64);
-  }
-
-  /** Gentle warm two-note marimba page transition */
-  public playPageTurn(): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    this.playWarmTone(392, now, 0.12, 0.055, 'sine'); // G4
-    this.playWarmTone(523.25, now + 0.055, 0.16, 0.055, 'sine'); // C5
-  }
-
-  /** Tactile soft stamp thud + warm tonal cue */
-  public playStamp(tone: 'good' | 'bad' | 'warn' = 'warn'): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    this.playWarmTone(140, now, 0.14, 0.15, 'sine', 52);
-
-    if (tone === 'good') {
-      this.playWarmTone(523.25, now + 0.04, 0.18, 0.065, 'sine');
-      this.playWarmTone(659.25, now + 0.1, 0.24, 0.065, 'sine');
-    } else if (tone === 'bad') {
-      this.playWarmTone(246.94, now + 0.03, 0.2, 0.075, 'triangle', 174.61);
-    } else {
-      this.playWarmTone(349.23, now + 0.04, 0.16, 0.065, 'sine', 293.66);
-    }
-  }
-
-  /** Warm pentatonic victory chime */
-  public playFanfare(): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((freq, i) => {
-      this.playWarmTone(freq, now + i * 0.085, 0.28, 0.075, 'sine');
+  /**
+   * 3. Playful staggered marimba chord / arpeggio
+   */
+  public playChord(freqs: number[], staggerMs = 55, initialDelayMs = 0): void {
+    if (this.muted) return;
+    const ready = this.ensureReady();
+    if (!ready) return;
+    freqs.forEach((f, idx) => {
+      const delaySec = (initialDelayMs + idx * staggerMs) / 1000;
+      this.playMarimba(f, delaySec);
     });
+  }
+
+  /**
+   * 4. Low wooden thud (never harsh alarm)
+   * sine wave dropping 140/intensity -> 45Hz over 140ms
+   */
+  public playThud(intensity = 1.0, delaySec = 0): void {
+    if (this.muted) return;
+    const ready = this.ensureReady();
+    if (!ready) return;
+    const { ctx, out } = ready;
+    const start = ctx.currentTime + delaySec;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    const startFreq = Math.max(70, 140 / intensity);
+    osc.frequency.setValueAtTime(startFreq, start);
+    osc.frequency.exponentialRampToValueAtTime(45, start + 0.14);
+
+    const peak = Math.min(0.95, 0.65 * intensity);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.linearRampToValueAtTime(peak, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+
+    osc.connect(gain);
+    gain.connect(out);
+    osc.start(start);
+    osc.stop(start + 0.175);
+  }
+
+  /**
+   * 5. Soft mechanical ratchet tick for range sliders (50ms throttle)
+   */
+  public playTick(): void {
+    if (this.muted) return;
+    const nowMs = Date.now();
+    if (nowMs - this.lastTickMs < 50) return;
+    this.lastTickMs = nowMs;
+
+    const ready = this.ensureReady();
+    if (!ready) return;
+    const { ctx, out } = ready;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(900, now);
+
+    // Subtle volume (0.08 absolute -> ~0.4 relative to 0.2 masterGain)
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.38, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+
+    osc.connect(gain);
+    gain.connect(out);
+    osc.start(now);
+    osc.stop(now + 0.032);
+  }
+
+  /** Crisp C5 -> G5 start cue */
+  public playStart(): void {
+    this.playChord([523.25, 783.99], 55);
+  }
+
+  /** Crisp coin/card flip E5 -> B5 (50ms) */
+  public playFlip(): void {
+    this.playChord([659.25, 987.77], 50);
+  }
+
+  /** Heavy double thud for 3/3 debt failure reveal */
+  public playDoubleThud(): void {
+    this.playThud(1.3, 0);
+    this.playThud(1.45, 0.11);
   }
 }
 
-export const sound = new SoundEngine();
+export const sound = new SoundManager();

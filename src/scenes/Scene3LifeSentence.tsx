@@ -37,7 +37,11 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
 
   /** Preserve current month when toggling modes so users can A/B compare at the exact same crash moment! */
   const switchMode = (next: MindsetMode) => {
-    sound.playClick();
+    if (next === 'life-sentence') {
+      sound.playMarimba(523.25);
+    } else {
+      sound.playPop(0.9);
+    }
     setMode(next);
     setPanicSold(false);
     setVoluntaryEnd(false);
@@ -45,7 +49,7 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
   };
 
   const handleReset = () => {
-    sound.playClick();
+    sound.playPop(1.0);
     setStepIdx(0);
     setPanicSold(false);
     setVoluntaryEnd(false);
@@ -57,7 +61,7 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
     setStepIdx(next);
 
     if (STEPS[next].weather === 'storm') {
-      sound.playStorm();
+      sound.playThud(1.0);
       if (!isLife) {
         setShake(true);
         window.setTimeout(() => setShake(false), 420);
@@ -66,17 +70,17 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
       setBurstKey((k) => k + 1);
     } else if (STEPS[next].weather === 'recover') {
       if (!panicSold) {
-        sound.playCoinCascade(4);
+        sound.playChord([523.25, 659.25, 783.99], 55);
         setBurstDir('gain');
         setBurstKey((k) => k + 1);
       } else {
-        sound.playClick();
+        sound.playPop(1.0);
       }
     }
   };
 
   const handlePanicSell = () => {
-    sound.playStamp('bad');
+    sound.playThud(1.2);
     setPanicSold(true);
     setShake(true);
     window.setTimeout(() => setShake(false), 420);
@@ -85,7 +89,7 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
   };
 
   const handleVoluntaryEnd = () => {
-    sound.playStamp('good');
+    sound.playChord([523.25, 659.25, 783.99], 55);
     setVoluntaryEnd(true);
     setBurstDir('gain');
     setBurstKey((k) => k + 1);
@@ -320,7 +324,7 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
                   type="button"
                   className="btn btn-primary"
                   onClick={() => {
-                    sound.playPageTurn();
+                    sound.playPop(1.0);
                     onNext();
                   }}
                 >
@@ -338,7 +342,7 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
               type="button"
               className="btn btn-sm"
               onClick={() => {
-                sound.playPageTurn();
+                sound.playPop(1.0);
                 onNext();
               }}
             >

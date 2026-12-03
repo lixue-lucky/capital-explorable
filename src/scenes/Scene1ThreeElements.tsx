@@ -38,13 +38,19 @@ export function Scene1ThreeElements({ onNext }: Scene1Props) {
   const litCount = [amount.ok, time.ok, wisdom.ok].filter(Boolean).length;
   const isRealCapital = litCount === 3;
 
-  const updateAndPlay = (setter: () => void, willBecomeCapital: boolean) => {
+  const updateAndPlay = (setter: () => void, nextFlags: [boolean, boolean, boolean], clickedOk: boolean) => {
+    const nextLit = nextFlags.filter(Boolean).length;
     setter();
-    if (willBecomeCapital && !isRealCapital) {
-      sound.playCoinCascade(4);
+    if (!clickedOk || nextLit < litCount) {
+      sound.playPop(0.75);
+      return;
+    }
+    // Progressive marimba notes: 1 -> C5 (523.25), 2 -> E5 (659.25), 3 -> G5 (783.99) + full C major chord
+    const scale = [523.25, 659.25, 783.99];
+    sound.playMarimba(scale[Math.max(0, Math.min(2, nextLit - 1))]);
+    if (nextLit === 3 && !isRealCapital) {
+      sound.playChord([523.25, 659.25, 783.99, 1046.5], 55, 130);
       setBurstKey((k) => k + 1);
-    } else {
-      sound.playClick();
     }
   };
 
@@ -136,7 +142,7 @@ export function Scene1ThreeElements({ onNext }: Scene1Props) {
                       background: amountIdx === idx ? (lv.ok ? 'var(--green-soft)' : 'var(--red-soft)') : undefined,
                       borderColor: amountIdx === idx ? (lv.ok ? 'var(--green)' : 'var(--red)') : undefined,
                     }}
-                    onClick={() => updateAndPlay(() => setAmountIdx(idx), lv.ok && time.ok && wisdom.ok)}
+                    onClick={() => updateAndPlay(() => setAmountIdx(idx), [lv.ok, time.ok, wisdom.ok], lv.ok)}
                   >
                     {lv.label}
                   </button>
@@ -160,7 +166,7 @@ export function Scene1ThreeElements({ onNext }: Scene1Props) {
                       background: timeIdx === idx ? (lv.ok ? 'var(--green-soft)' : 'var(--red-soft)') : undefined,
                       borderColor: timeIdx === idx ? (lv.ok ? 'var(--green)' : 'var(--red)') : undefined,
                     }}
-                    onClick={() => updateAndPlay(() => setTimeIdx(idx), amount.ok && lv.ok && wisdom.ok)}
+                    onClick={() => updateAndPlay(() => setTimeIdx(idx), [amount.ok, lv.ok, wisdom.ok], lv.ok)}
                   >
                     {lv.label}
                   </button>
@@ -184,7 +190,7 @@ export function Scene1ThreeElements({ onNext }: Scene1Props) {
                       background: wisdomIdx === idx ? (lv.ok ? 'var(--green-soft)' : 'var(--red-soft)') : undefined,
                       borderColor: wisdomIdx === idx ? (lv.ok ? 'var(--green)' : 'var(--red)') : undefined,
                     }}
-                    onClick={() => updateAndPlay(() => setWisdomIdx(idx), amount.ok && time.ok && lv.ok)}
+                    onClick={() => updateAndPlay(() => setWisdomIdx(idx), [amount.ok, time.ok, lv.ok], lv.ok)}
                   >
                     {lv.label}
                   </button>
@@ -224,7 +230,7 @@ export function Scene1ThreeElements({ onNext }: Scene1Props) {
             type="button"
             className={`btn ${isRealCapital ? 'btn-green' : 'btn-primary'}`}
             onClick={() => {
-              sound.playPageTurn();
+              sound.playPop(1.0);
               onNext();
             }}
           >

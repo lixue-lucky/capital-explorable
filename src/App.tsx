@@ -38,7 +38,7 @@ export function App() {
     const nextMuted = !muted;
     sound.setMuted(nextMuted);
     setMuted(nextMuted);
-    if (!nextMuted) sound.playClick();
+    if (!nextMuted) sound.playPop(1.0);
   };
 
   return (
@@ -50,7 +50,7 @@ export function App() {
             type="button"
             className="brand-btn"
             onClick={() => {
-              sound.playClick();
+              sound.playPop(1.0);
               goTo(0);
             }}
           >
@@ -129,7 +129,7 @@ export function App() {
               type="button"
               className={`dot-btn ${scene === idx ? 'is-active' : visited.includes(idx) ? 'is-done' : ''}`}
               onClick={() => {
-                sound.playPageTurn();
+                sound.playPop(1.0);
                 goTo(idx);
               }}
               title={`${idx + 1}. ${ch.label}`}

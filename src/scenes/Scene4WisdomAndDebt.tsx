@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Character, CHARACTER_META, type CharId, type CharMood } from '../components/Characters';
 import { MARKET_SCENARIOS } from '../data/markets';
 import { sound } from '../utils/sound';
@@ -140,7 +140,6 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
   const frames = useMemo(() => buildSimpleRace(), []);
   const [month, setMonth] = useState(0);
   const [running, setRunning] = useState(false);
-  const snappedRef = useRef(false);
 
   // Debt 3-strike inspection state
   const [strikes, setStrikes] = useState(0);
@@ -154,37 +153,36 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
     return () => window.clearInterval(timer);
   }, [running]);
 
+  // Stay quiet during the 10-year race; play celebratory chord only when crossing finish line!
   useEffect(() => {
-    if (!running || month === 0) return;
-    if (!frames[month - 1][1].out && frames[month][1].out && !snappedRef.current) {
-      snappedRef.current = true;
-      sound.playSnap();
-    }
-    if (month === 18) sound.playStamp('warn');
-    if (month === 120) {
-      setRunning(false);
-      sound.playFanfare();
-    }
-  }, [month, running, frames]);
+    if (!running || month < 120) return;
+    setRunning(false);
+    sound.playChord([523.25, 659.25, 783.99], 55);
+  }, [month, running]);
 
   const toggleRace = () => {
-    sound.playClick();
     if (month >= 120) {
+      sound.playStart();
       setMonth(0);
-      snappedRef.current = false;
       setTimeout(() => setRunning(true), 20);
+    } else if (running) {
+      sound.playPop(0.9);
+      setRunning(false);
     } else {
-      setRunning((r) => !r);
+      sound.playStart();
+      setRunning(true);
     }
   };
 
   const revealNextStrike = () => {
     const next = Math.min(3, strikes + 1);
     setStrikes(next);
-    if (next === 3) {
-      sound.playSnap();
+    if (next === 1) {
+      sound.playThud(0.9);
+    } else if (next === 2) {
+      sound.playThud(1.1);
     } else {
-      sound.playStamp('bad');
+      sound.playDoubleThud();
     }
     setShake(true);
     window.setTimeout(() => setShake(false), 380);
@@ -205,7 +203,7 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
             borderColor: subTab === 'race' ? 'var(--green)' : undefined,
           }}
           onClick={() => {
-            sound.playClick();
+            sound.playPop(1.0);
             setSubTab('race');
           }}
         >
@@ -219,7 +217,7 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
             borderColor: subTab === 'debt' ? 'var(--red)' : undefined,
           }}
           onClick={() => {
-            sound.playClick();
+            sound.playPop(1.0);
             setSubTab('debt');
           }}
         >
@@ -404,7 +402,7 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
                 type="button"
                 className={`btn ${month >= 120 ? 'btn-red' : ''}`}
                 onClick={() => {
-                  sound.playClick();
+                  sound.playPop(1.0);
                   setSubTab('debt');
                 }}
               >
@@ -415,7 +413,7 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
                   type="button"
                   className="btn"
                   onClick={() => {
-                    sound.playPageTurn();
+                    sound.playPop(1.0);
                     onNext();
                   }}
                 >
@@ -434,7 +432,7 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
                   type="button"
                   className="btn btn-green"
                   onClick={() => {
-                    sound.playPageTurn();
+                    sound.playPop(1.0);
                     onNext();
                   }}
                 >

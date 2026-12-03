@@ -4,6 +4,12 @@ import { CoinBurst } from '../components/CoinBurst';
 import { sound } from '../utils/sound';
 
 const CAST: Array<Exclude<CharId, 'hero'>> = ['spark', 'muscle', 'fox', 'turtle'];
+const CHAR_PITCH: Record<Exclude<CharId, 'hero'>, number> = {
+  spark: 0.85,
+  muscle: 1.0,
+  fox: 1.15,
+  turtle: 1.3,
+};
 
 interface Scene0Props {
   onStart: () => void;
@@ -14,7 +20,7 @@ export function Scene0Opening({ onStart }: Scene0Props) {
   const [burstKey, setBurstKey] = useState(0);
 
   const handlePoke = (id: Exclude<CharId, 'hero'>) => {
-    sound.playCoin(id === 'turtle' ? 1.15 : id === 'muscle' ? 0.85 : 1);
+    sound.playPop(CHAR_PITCH[id]);
     setPoked(id);
     setBurstKey((k) => k + 1);
   };
@@ -90,7 +96,7 @@ export function Scene0Opening({ onStart }: Scene0Props) {
             className="btn btn-primary"
             style={{ fontSize: 17, padding: '13px 34px' }}
             onClick={() => {
-              sound.playPageTurn();
+              sound.playStart();
               onStart();
             }}
           >
