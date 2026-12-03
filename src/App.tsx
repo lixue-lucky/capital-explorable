@@ -130,7 +130,6 @@ export function App() {
               aria-label={`第 ${idx + 1} 幕 ${ch.label}`}
             >
               <span className="dot-circle" />
-              <span className="dot-label">{ch.label}</span>
             </button>
           ))}
         </div>

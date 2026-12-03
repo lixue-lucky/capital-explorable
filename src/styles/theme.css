@@ -366,35 +366,26 @@ body {
 .dot-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 9px;
-  border: 1.5px solid transparent;
+  justify-content: center;
+  padding: 6px;
+  border: none;
   border-radius: 999px;
   background: transparent;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  color: rgba(100, 93, 86, 0.72);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease;
 }
 
 .dot-btn:hover {
-  color: var(--ink);
+  transform: scale(1.2);
 }
 
 .dot-circle {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   border: 1.8px solid rgba(100, 93, 86, 0.42);
   background: transparent;
-  transition: all 0.15s ease;
-}
-
-.dot-btn.is-done {
-  color: var(--ink-soft);
-  font-weight: 700;
+  transition: all 0.2s ease;
 }
 
 .dot-btn.is-done .dot-circle {
@@ -402,27 +393,11 @@ body {
   border-color: var(--green);
 }
 
-.dot-btn.is-active {
-  background: var(--amber-soft);
-  border-color: var(--amber);
-  color: var(--ink);
-  font-weight: 800;
-}
-
 .dot-btn.is-active .dot-circle {
+  width: 24px;
+  border-radius: 999px;
   background: var(--amber);
   border-color: var(--amber);
-  transform: scale(1.15);
-}
-
-.dot-label {
-  display: none;
-}
-
-@media (min-width: 680px) {
-  .dot-label {
-    display: inline;
-  }
 }
 
 /* Character SVG animations */
