@@ -4,7 +4,7 @@ import { CoinBurst } from '../components/CoinBurst';
 import { sound } from '../utils/sound';
 
 const AMOUNT_LEVELS = [
-  { label: '¥100', ok: false, desc: '金额太小，连一杯咖啡钱的波动都算不上资本。' },
+  { label: '¥100', ok: false, desc: '本金太小，就算翻倍也改变不了生活，还算不上资本。' },
   { label: '¥5,000+', ok: true, desc: '已经够进场练手！几千块其实就足以起步。' },
   { label: '¥10 亿', ok: true, desc: '金额远远够用——但光靠十个亿本身，依然不算资本！' },
 ];
@@ -17,7 +17,7 @@ const TIME_LEVELS = [
 
 const WISDOM_LEVELS = [
   { label: '凭感觉瞎买', ok: false, desc: '把钱交给不懂的人，再大的资金也会被亏掉。' },
-  { label: '实践中的心理建设', ok: true, desc: '知道自己在买什么、懂得分散与纪律——开始配得上站在资本之后！' },
+  { label: '懂规律 + 稳心态', ok: true, desc: '知道自己在买什么、懂得分散与纪律——开始配得上站在资本之后！' },
 ];
 
 interface Scene1Props {
@@ -198,17 +198,23 @@ export function Scene1ThreeElements({ onNext }: Scene1Props) {
 
       <div className="narrative-deck">
         <p className="subtitle-text">
-          {!isRealCapital ? (
-            <>
-              哪怕现在给你 <strong>10 个亿</strong>，只要只能用 1 个月、或者背后没有智慧，它依然只是空地上一堆砖头。
-              <br />
-              试试亲手把上面的 <strong>三个要素</strong> 全都点亮！
-            </>
-          ) : (
+          {isRealCapital ? (
             <>
               <strong>有效资本 = 够用的金额 × 足够长的时限 × 背后的智慧。</strong>
               <br />
-              好消息是：普通人完全可以按 3 个步骤，一步步循环突破它！
+              好消息是：普通人完全可以按 3 个步骤，一步步循环突破！
+            </>
+          ) : !amount.ok && time.ok && wisdom.ok ? (
+            <>
+              时限和智慧都已就位，但 <strong>¥100 本金实在太小，就算翻倍也改变不了生活。</strong>
+              <br />
+              点一下「¥5,000+」，亲手把最后一块砖搭上去！
+            </>
+          ) : (
+            <>
+              哪怕现在给你 <strong>10 个亿</strong>，缺了时限或智慧，它依然只是一堆砖头。
+              <br />
+              试试亲手把上面的 <strong>三个要素</strong> 全都点亮！
             </>
           )}
         </p>
@@ -222,7 +228,7 @@ export function Scene1ThreeElements({ onNext }: Scene1Props) {
               onNext();
             }}
           >
-            {isRealCapital ? '太清晰了！进入突破一：打破金额陷阱 →' : '跳过，直接看突破一 →'}
+            {isRealCapital ? '太棒了！进入突破一：打破金额陷阱 →' : '跳过，直接看突破一 →'}
           </button>
         </div>
       </div>
