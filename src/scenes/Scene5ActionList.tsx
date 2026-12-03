@@ -95,20 +95,21 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     ctx.save();
     ctx.translate(cx + cw - 148, cy + 104);
     ctx.rotate(-0.08);
-    ctx.fillStyle = '#E6F4EC';
+    const stampColor = seedAmount === 0 ? '#D98218' : '#2E8B57';
+    ctx.fillStyle = seedAmount === 0 ? '#FEF4E2' : '#E6F4EC';
     ctx.fillRect(-102, -30, 204, 60);
-    ctx.strokeStyle = '#2E8B57';
+    ctx.strokeStyle = stampColor;
     ctx.lineWidth = 5;
     ctx.strokeRect(-102, -30, 204, 60);
-    ctx.fillStyle = '#2E8B57';
+    ctx.fillStyle = stampColor;
     ctx.font = 'bold 26px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('今天就开始', 0, 10);
+    ctx.fillText(seedAmount === 0 ? '先攒应急钱' : '今天就开始', 0, 10);
     ctx.restore();
     ctx.textAlign = 'left';
 
     // Key metrics panel
-    ctx.fillStyle = '#E6F4EC';
+    ctx.fillStyle = seedAmount === 0 ? '#FEF4E2' : '#E6F4EC';
     ctx.strokeStyle = '#2B2826';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -121,9 +122,9 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     ctx.fillText('第一笔“无期徒刑”起步资金', cx + 74, cy + 216);
     ctx.fillText('曾经错过的实战成长期', cx + 490, cy + 216);
 
-    ctx.fillStyle = '#2E8B57';
-    ctx.font = 'bold 48px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(`¥${seedAmount.toLocaleString()}`, cx + 74, cy + 282);
+    ctx.fillStyle = seedAmount === 0 ? '#D98218' : '#2E8B57';
+    ctx.font = 'bold 44px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(seedAmount === 0 ? '先攒应急钱' : `¥${seedAmount.toLocaleString()}`, cx + 74, cy + 282);
     ctx.fillStyle = missedYears > 0 ? '#D98218' : '#2E8B57';
     ctx.fillText(missedYears === 0 ? '从今天起！' : `${missedYears} 年（今天补上）`, cx + 490, cy + 282);
 
@@ -134,13 +135,19 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     ctx.fillText('🚫 绝对不能做的事', cx + 44, y);
     y += 42;
     ctx.font = '22px "PingFang SC", "Microsoft YaHei", sans-serif';
-    selectedNever.forEach((item) => {
-      ctx.fillStyle = '#D6453A';
-      ctx.fillText('✕', cx + 48, y);
-      ctx.fillStyle = '#2B2826';
-      ctx.fillText(item, cx + 84, y);
+    if (selectedNever.length === 0) {
+      ctx.fillStyle = '#645D56';
+      ctx.fillText('（未勾选）', cx + 48, y);
       y += 42;
-    });
+    } else {
+      selectedNever.forEach((item) => {
+        ctx.fillStyle = '#D6453A';
+        ctx.fillText('✕', cx + 48, y);
+        ctx.fillStyle = '#2B2826';
+        ctx.fillText(item, cx + 84, y);
+        y += 42;
+      });
+    }
 
     // Must do list
     y += 24;
@@ -149,13 +156,19 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     ctx.fillText('✅ 从此必须做的事', cx + 44, y);
     y += 42;
     ctx.font = '22px "PingFang SC", "Microsoft YaHei", sans-serif';
-    selectedMust.forEach((item) => {
-      ctx.fillStyle = '#2E8B57';
-      ctx.fillText('✓', cx + 48, y);
-      ctx.fillStyle = '#2B2826';
-      ctx.fillText(item, cx + 84, y);
+    if (selectedMust.length === 0) {
+      ctx.fillStyle = '#645D56';
+      ctx.fillText('（未勾选）', cx + 48, y);
       y += 42;
-    });
+    } else {
+      selectedMust.forEach((item) => {
+        ctx.fillStyle = '#2E8B57';
+        ctx.fillText('✓', cx + 48, y);
+        ctx.fillStyle = '#2B2826';
+        ctx.fillText(item, cx + 84, y);
+        y += 42;
+      });
+    }
 
     // Footer + Credits
     const footY = cy + ch - 110;
@@ -225,11 +238,11 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
         <div style={{ background: 'var(--paper)', border: '1.5px solid rgba(43,40,38,0.25)', borderRadius: 12, padding: '10px 14px', marginBottom: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, fontSize: 13, fontWeight: 800, marginBottom: 6 }}>
             <span>② 留好日常应急钱后，今天你敢给多少钱判“无期徒刑”？</span>
-            <span className="text-green">¥{seedAmount.toLocaleString()}</span>
+            <span className={seedAmount === 0 ? 'text-amber' : 'text-green'}>¥{seedAmount.toLocaleString()}</span>
           </div>
           <input
             type="range"
-            min={1000}
+            min={0}
             max={100000}
             step={1000}
             value={seedAmount}
@@ -238,9 +251,21 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
               setSeedAmount(Number(e.target.value));
             }}
           />
+          <div style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 4 }}>
+            {seedAmount === 0
+              ? '没关系，先从每月攒下第一笔应急钱开始，把安全垫打牢就是最好的起步。'
+              : seedAmount < 5000
+                ? '很轻盈的练手起点！几千块正好低成本磨炼盈亏比例与心态。'
+                : seedAmount <= 20000
+                  ? '很好！这就是你第一笔真正的有效资本——从现在起，心平气和忘掉它的短期涨跌。'
+                  : '相当扎实的起步资本！请务必确认这笔钱放很多年，也完全不影响日常吃住行。'}
+          </div>
         </div>
 
         {/* Question 3: Never do vs Must do */}
+        <div style={{ fontSize: 12, color: 'var(--ink-soft)', fontWeight: 700, marginBottom: 6 }}>
+          ③ 确认你的严肃承诺（已勾 {neverChecked.filter(Boolean).length + mustChecked.filter(Boolean).length} / 6 条，取消勾选会实时同步到导出的 PNG）：
+        </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10, marginBottom: 14 }}>
           <div style={{ background: 'var(--red-soft)', border: '1.5px solid var(--red)', borderRadius: 12, padding: '10px 12px' }}>
             <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--red)', marginBottom: 6 }}>🚫 绝对不能做</div>
