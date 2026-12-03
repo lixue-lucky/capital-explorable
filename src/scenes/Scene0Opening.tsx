@@ -116,23 +116,6 @@ export function Scene0Opening({ onStart }: Scene0Props) {
                   : undefined
               }
             >
-              {isEasterEgg && (
-                <span
-                  style={{
-                    display: 'inline-block',
-                    marginRight: 6,
-                    padding: '1px 7px',
-                    fontSize: 11,
-                    fontWeight: 900,
-                    color: '#fff',
-                    background: 'var(--amber)',
-                    borderRadius: 999,
-                    verticalAlign: '1px',
-                  }}
-                >
-                  ✨ 发现彩蛋
-                </span>
-              )}
               <strong>{CHARACTER_META[poked].name}：</strong>
               {isEasterEgg ? EASTER_EGG_LINES[poked] : CHARACTER_META[poked].quote}
             </span>

@@ -350,7 +350,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
           />
           <div style={{ fontSize: 12, color: missedYears === 15 ? 'var(--amber)' : 'var(--ink-soft)', fontWeight: missedYears === 15 ? 700 : 400, marginTop: 4 }}>
             {missedYears === 15
-              ? '✨ 发现彩蛋：“哇，你居然把进度条拉爆了！放心，巴菲特 99% 的财富也是 50 岁以后才赚到的，今天起跑完全来得及。”'
+              ? '哇，你居然把进度条拉爆了！放心，巴菲特 99% 的财富也是 50 岁以后才赚到的，今天起跑完全来得及。'
               : missedYears === 0
                 ? '太棒了！你现在就站在起跑线上，一秒钟都没浪费。'
                 : `你其实已经悄悄错过了 ${missedYears} 年的实战成长期——那都是你有限生命的一部分！好消息是，第二好的开始时间就是今天。`}
@@ -383,7 +383,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
           />
           <div style={{ fontSize: 12, color: seedAmount === 100000 ? 'var(--amber)' : 'var(--ink-soft)', fontWeight: seedAmount === 100000 ? 700 : 400, marginTop: 4 }}>
             {seedAmount === 100000
-              ? '✨ 发现彩蛋：“大佬请受我一拜！但这笔钱依然要守住‘长期 + 智慧’两条红线，不然一样只是空地上很大一堆砖头。”'
+              ? '大佬请受我一拜！但这笔钱依然要守住“长期 + 智慧”两条红线，不然一样只是空地上很大一堆砖头。'
               : isZero
                 ? '没关系！钱还没攒够，智慧可以先起步——今天先用「模拟盘 + 观察笔记」练脑子里的眼力，同时攒下第一笔应急钱。'
                 : seedAmount < 5000
