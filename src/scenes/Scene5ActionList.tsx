@@ -9,30 +9,19 @@ const NEVER_SUGGESTIONS = [
   '绝不因单价便宜买垃圾股',
 ];
 
-const MUST_SUGGESTIONS = [
-  '盯紧盈亏比例，不纠结绝对值',
-  '闲钱判无期徒刑，忘掉短期波动',
+const MUST_SUGGESTIONS_FUNDED = [
+  '隔出独立长期闲钱账户，与生活费隔离',
+  '盯紧盈亏比例，忘掉短期涨跌',
   '每笔操作写下买入理由并复盘',
   '持续学习，只买看得懂的好资产',
 ];
 
-const FUNDED_NEXT_STEPS = [
-  { id: 'isolate', label: '📦 隔出独立的“长期闲钱账户”，与生活费物理隔离' },
-  { id: 'learn', label: '📚 先放货币基金，花 30 天读懂 1 本经典投资书/宽基常识' },
-  { id: 'practice', label: '🧪 拿起步金的 10% 极小额试水，写下第一篇实战复盘日记' },
-  { id: 'custom', label: '✍️ 自定义我的明天第一步…' },
-] as const;
-
-const ZERO_NEXT_STEPS = [
-  { id: 'journal', label: '📒 建一份《观察复盘日记》，用模拟盘零成本记录第一笔“买入理由”' },
-  { id: 'read', label: '📚 花 30 天读懂 1 本经典投资书或宽基指数常识' },
-  { id: 'save', label: '🐷 制定每月定额存钱计划，攒出自己的第一笔应急钱' },
-  { id: 'custom', label: '✍️ 自定义我的明天第一步…' },
-] as const;
-
-type NextStepId =
-  | (typeof FUNDED_NEXT_STEPS)[number]['id']
-  | (typeof ZERO_NEXT_STEPS)[number]['id'];
+const MUST_SUGGESTIONS_ZERO = [
+  '用模拟盘 + 观察笔记记录买入理由',
+  '每月定额存钱，先攒下第一笔应急钱',
+  '花 30 天读懂 1 本经典投资书或宽基常识',
+  '盯紧盈亏比例，不听消息盲目跟风',
+];
 
 interface Scene5Props {
   onRestart: () => void;
@@ -85,28 +74,13 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
   const [mustItems, setMustItems] = useState<string[]>([]);
   const [mustDraft, setMustDraft] = useState('');
 
-  // Concrete "What do I do tomorrow?" bridge (linked with seedAmount === 0)
-  const [nextStepId, setNextStepId] = useState<NextStepId>('isolate');
-  const [customNextStep, setCustomNextStep] = useState('');
   const [signerName, setSignerName] = useState('');
-
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const isZero = seedAmount === 0;
-  const activeStepOptions = isZero ? ZERO_NEXT_STEPS : FUNDED_NEXT_STEPS;
-
-  const handleSeedChange = (nextVal: number) => {
-    sound.playTick();
-    const wasZero = seedAmount === 0;
-    const willBeZero = nextVal === 0;
-    setSeedAmount(nextVal);
-    if (!wasZero && willBeZero && nextStepId !== 'custom') {
-      setNextStepId('journal');
-    } else if (wasZero && !willBeZero && nextStepId !== 'custom') {
-      setNextStepId('isolate');
-    }
-  };
+  const mustSuggestions = isZero ? MUST_SUGGESTIONS_ZERO : MUST_SUGGESTIONS_FUNDED;
+  const allMustPresets = [...MUST_SUGGESTIONS_FUNDED, ...MUST_SUGGESTIONS_ZERO];
 
   const addNever = (text: string) => {
     const trimmed = text.trim();
@@ -134,19 +108,6 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     setMustItems((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const resolvedNextStep = (() => {
-    if (nextStepId === 'custom') {
-      return (
-        customNextStep.trim() ||
-        (isZero
-          ? '用模拟盘和观察笔记练眼力，同时攒下第一笔应急钱'
-          : '先隔出一笔长期闲钱，开启自己的实战学习')
-      );
-    }
-    const found = activeStepOptions.find((s) => s.id === nextStepId);
-    return found ? found.label : activeStepOptions[0].label;
-  })();
-
   const handleDownloadCard = () => {
     sound.playStamp('good');
     const today = new Date();
@@ -165,8 +126,8 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     const displayMust = finalMust.length > 0 ? finalMust : ['（留白：写下一条从此必须坚持的习惯）'];
 
     const width = 920;
-    const height = 1220;
-    const dpr = 2; // 1840 x 2440 crisp HiDPI PNG
+    const height = 1040;
+    const dpr = 2; // 1840 x 2080 crisp HiDPI PNG
     const canvas = document.createElement('canvas');
     canvas.width = width * dpr;
     canvas.height = height * dpr;
@@ -269,55 +230,37 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
       ctx.fillText('· 今天补上', cx + 476 + yrW, cy + 266, 150);
     }
 
-    // Never do list (mark user-authored custom items with ✨)
-    let y = cy + 362;
+    // Never do list
+    let y = cy + 368;
     ctx.fillStyle = '#D6453A';
     ctx.font = 'bold 24px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText('🚫 我给自己立的红线（绝对不能做）', cx + 44, y);
-    y += 40;
+    y += 42;
     ctx.font = '22px "PingFang SC", "Microsoft YaHei", sans-serif';
     displayNever.forEach((item) => {
       const isCustomItem = finalNever.length > 0 && !NEVER_SUGGESTIONS.includes(item);
       ctx.fillStyle = '#D6453A';
       ctx.fillText('✕', cx + 48, y);
       ctx.fillStyle = finalNever.length > 0 ? '#2B2826' : '#645D56';
-      y = drawWrappedText(ctx, isCustomItem ? `✨ ${item}` : item, cx + 82, y, cw - 140, 34, 2);
+      y = drawWrappedText(ctx, isCustomItem ? `✨ ${item}` : item, cx + 82, y, cw - 140, 36, 2);
       y += 6;
     });
 
-    // Must do list (mark user-authored custom items with ✨)
-    y += 16;
+    // Must do list
+    y += 22;
     ctx.fillStyle = '#2E8B57';
     ctx.font = 'bold 24px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText('✅ 我从此必须坚持的事', cx + 44, y);
-    y += 40;
+    y += 42;
     ctx.font = '22px "PingFang SC", "Microsoft YaHei", sans-serif';
     displayMust.forEach((item) => {
-      const isCustomItem = finalMust.length > 0 && !MUST_SUGGESTIONS.includes(item);
+      const isCustomItem = finalMust.length > 0 && !allMustPresets.includes(item);
       ctx.fillStyle = '#2E8B57';
       ctx.fillText('✓', cx + 48, y);
       ctx.fillStyle = finalMust.length > 0 ? '#2B2826' : '#645D56';
-      y = drawWrappedText(ctx, isCustomItem ? `✨ ${item}` : item, cx + 82, y, cw - 140, 34, 2);
+      y = drawWrappedText(ctx, isCustomItem ? `✨ ${item}` : item, cx + 82, y, cw - 140, 36, 2);
       y += 6;
     });
-
-    // Tomorrow's concrete step box
-    const stepBoxY = Math.max(y + 16, cy + ch - 278);
-    ctx.fillStyle = '#E9F1F8';
-    ctx.strokeStyle = '#3B6FA0';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(cx + 44, stepBoxY, cw - 88, 120, 14);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#3B6FA0';
-    ctx.font = 'bold 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('🚀 明天就能迈出的第 1 小步', cx + 68, stepBoxY + 38);
-
-    ctx.fillStyle = '#2B2826';
-    ctx.font = 'bold 22px "PingFang SC", "Microsoft YaHei", sans-serif';
-    drawWrappedText(ctx, resolvedNextStep, cx + 68, stepBoxY + 76, cw - 136, 30, 2);
 
     // Footer: Signer + Shareable URL + Credits
     const footY = cy + ch - 110;
@@ -421,7 +364,10 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
             max={100000}
             step={500}
             value={seedAmount}
-            onChange={(e) => handleSeedChange(Number(e.target.value))}
+            onChange={(e) => {
+              sound.playTick();
+              setSeedAmount(Number(e.target.value));
+            }}
           />
           <div style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 4 }}>
             {isZero
@@ -432,8 +378,8 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
           </div>
         </div>
 
-        {/* Question 3: Self-authored Never Do & Must Do with inspiration chips */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 10, marginBottom: 12 }}>
+        {/* Question 3: Self-authored Never Do & Must Do with smart inspiration chips */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 10, marginBottom: 14 }}>
           {/* Never Do builder */}
           <div style={{ background: 'var(--red-soft)', border: '1.5px solid var(--red)', borderRadius: 12, padding: '10px 12px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 900, color: 'var(--red)', marginBottom: 6 }}>
@@ -547,7 +493,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
             </div>
 
             {mustItems.map((item, idx) => {
-              const isCustomItem = !MUST_SUGGESTIONS.includes(item);
+              const isCustomItem = !allMustPresets.includes(item);
               return (
                 <div
                   key={`${item}-${idx}`}
@@ -621,7 +567,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
 
             {mustItems.length < 3 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                {MUST_SUGGESTIONS.filter((s) => !mustItems.includes(s)).map((sug) => (
+                {mustSuggestions.filter((s) => !mustItems.includes(s)).map((sug) => (
                   <button
                     key={sug}
                     type="button"
@@ -643,65 +589,6 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
               </div>
             )}
           </div>
-        </div>
-
-        {/* Question 4: Tomorrow's concrete step (auto-adapts to ¥0 state!) */}
-        <div style={{ background: 'var(--blue-soft)', border: '1.5px solid var(--blue)', borderRadius: 12, padding: '10px 14px', marginBottom: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--blue)', marginBottom: 8 }}>
-            {isZero
-              ? '④ 零元也能先练智慧！选一个「明天就能迈出的第 1 小步」：'
-              : '④ 知道今天就能开始了，然后呢？选一个「明天就能迈出的第 1 小步」：'}
-          </div>
-          <div style={{ display: 'grid', gap: 6 }}>
-            {activeStepOptions.map((st) => {
-              const active = nextStepId === st.id;
-              return (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => {
-                    sound.playClick();
-                    setNextStepId(st.id);
-                  }}
-                  style={{
-                    textAlign: 'left',
-                    padding: '7px 10px',
-                    fontSize: 12.5,
-                    fontWeight: active ? 800 : 600,
-                    fontFamily: 'inherit',
-                    color: 'var(--ink)',
-                    background: active ? '#FFFDF8' : 'rgba(255,253,248,0.55)',
-                    border: `1.5px solid ${active ? 'var(--blue)' : 'rgba(59,111,160,0.3)'}`,
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {active ? '● ' : '○ '}
-                  {st.label}
-                </button>
-              );
-            })}
-          </div>
-          {nextStepId === 'custom' && (
-            <input
-              type="text"
-              value={customNextStep}
-              onChange={(e) => setCustomNextStep(e.target.value)}
-              maxLength={36}
-              placeholder="写下你明天准备做的第一件小事（例如：整理收支账单、读《聪明的投资者》）"
-              style={{
-                width: '100%',
-                marginTop: 8,
-                padding: '7px 10px',
-                fontSize: 12.5,
-                fontFamily: 'inherit',
-                background: '#FFFDF8',
-                border: '1.5px solid var(--blue)',
-                borderRadius: 8,
-                color: 'var(--ink)',
-              }}
-            />
-          )}
         </div>
 
         {/* Optional signature + Export button */}
