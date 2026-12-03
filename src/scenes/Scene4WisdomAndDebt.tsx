@@ -27,7 +27,7 @@ function buildSimpleRace(): RacerFrame[][] {
   let foxShares = initial / SERIES[0];
   let foxPeak = SERIES[0];
   let foxTrough = SERIES[0];
-  let foxTag = '进场冲锋';
+  let foxTag = '📱 进场盯盘';
 
   let peakMkt = SERIES[0];
 
@@ -56,9 +56,9 @@ function buildSimpleRace(): RacerFrame[][] {
         foxShares = 0;
         foxIn = false;
         foxTrough = p;
-        foxTag = '地板割肉';
+        foxTag = '📉 地板割肉';
       } else {
-        foxTag = p > 1.2 ? '高位追涨' : '盯盘焦虑';
+        foxTag = p > 1.2 ? '📱 高位追涨' : '📱 盯盘焦虑';
       }
     } else {
       if (p < foxTrough) foxTrough = p;
@@ -68,7 +68,7 @@ function buildSimpleRace(): RacerFrame[][] {
         foxCash = 0;
         foxIn = true;
         foxPeak = p;
-        foxTag = '狂热追高';
+        foxTag = '🔥 狂热追高';
       }
     }
     const foxEq = Math.round(foxIn ? foxShares * p : foxCash);
@@ -78,14 +78,14 @@ function buildSimpleRace(): RacerFrame[][] {
       {
         id: 'spark',
         equity: sparkEq,
-        status: sparkOut ? '⏰ 到期被迫退出' : '倒计时持有',
+        status: sparkOut ? '⏰ 到期被迫退出' : '⏰ 倒计时持有',
         out: sparkOut,
         mood: sparkOut ? 'panic' : isStorm ? 'panic' : 'idle',
       },
       {
         id: 'muscle',
         equity: muscleEq,
-        status: muscleOut ? '💥 借钱爆仓' : '借钱加杠杆',
+        status: muscleOut ? '💥 借钱爆仓' : '⚡ 借钱加杠杆',
         out: muscleOut,
         mood: muscleOut ? 'busted' : isStorm ? 'panic' : 'happy',
       },
@@ -94,7 +94,7 @@ function buildSimpleRace(): RacerFrame[][] {
         equity: foxEq,
         status: foxTag,
         out: !foxIn,
-        mood: !foxIn ? 'sweat' : isStorm ? 'panic' : 'idle',
+        mood: !foxIn ? 'sweat' : isStorm ? 'panic' : m === 120 && foxEq < initial ? 'sweat' : 'idle',
       },
       {
         id: 'turtle',
@@ -230,9 +230,30 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
       <div className={`stage-canvas ${shake ? 'shake' : ''}`}>
         {subTab === 'race' ? (
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, fontSize: 12, fontWeight: 800 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, fontSize: 12, fontWeight: 800 }}>
               <span style={{ color: 'var(--ink-soft)' }}>4 位选手各拿 ¥10 万进入同一片市场</span>
               <span>⏱ 第 {(month / 12).toFixed(1)} 年 / 10 年</span>
+            </div>
+
+            {/* Baseline ¥100k start-line label aligned with dashed divider */}
+            <div className="racer-lane" style={{ padding: '0 8px 4px', borderBottom: 'none' }}>
+              <div />
+              <div style={{ position: 'relative', height: 18 }}>
+                <span
+                  style={{
+                    position: 'absolute',
+                    left: `${(100000 / maxScale) * 100}%`,
+                    transform: 'translateX(-50%)',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: 'var(--ink-soft)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  ▼ ¥10万起跑线
+                </span>
+              </div>
+              <div />
             </div>
 
             {racers.map((racer) => {
@@ -353,12 +374,16 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
         <div className="action-row">
           {subTab === 'race' ? (
             <>
-              <button type="button" className="btn btn-primary" onClick={toggleRace}>
+              <button
+                type="button"
+                className={`btn ${month >= 120 ? '' : 'btn-primary'}`}
+                onClick={toggleRace}
+              >
                 {running ? '⏸ 暂停长跑' : month >= 120 ? '🔄 再跑一遍' : '🏁 发枪看 4 人实战长跑'}
               </button>
               <button
                 type="button"
-                className="btn btn-red"
+                className={`btn ${month >= 120 ? 'btn-red' : ''}`}
                 onClick={() => {
                   sound.playClick();
                   setSubTab('debt');
@@ -366,6 +391,18 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
               >
                 🔍 顺便体检一下「借钱投资」→
               </button>
+              {month >= 120 && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    sound.playPageTurn();
+                    onNext();
+                  }}
+                >
+                  最后一幕：行动单 →
+                </button>
+              )}
             </>
           ) : (
             <>
@@ -386,19 +423,6 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
                 </button>
               )}
             </>
-          )}
-
-          {subTab === 'race' && month >= 120 && (
-            <button
-              type="button"
-              className="btn btn-green"
-              onClick={() => {
-                sound.playPageTurn();
-                onNext();
-              }}
-            >
-              最后一幕：行动单 →
-            </button>
           )}
         </div>
       </div>
