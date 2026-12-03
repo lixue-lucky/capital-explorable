@@ -24,6 +24,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
   const [neverChecked, setNeverChecked] = useState<boolean[]>([true, true, true]);
   const [mustChecked, setMustChecked] = useState<boolean[]>([true, true, true]);
   const [exportMsg, setExportMsg] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const toggleNever = (idx: number) => {
     sound.playClick();
@@ -45,11 +46,13 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
 
     const width = 920;
     const height = 1040;
+    const dpr = 2; // 2x HiDPI crisp PNG for mobile Retina screens (1840x2080)
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    ctx.scale(dpr, dpr);
 
     // Warm paper background
     ctx.fillStyle = '#FAF6EE';
@@ -119,14 +122,26 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
 
     ctx.fillStyle = '#645D56';
     ctx.font = 'bold 21px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('第一笔“无期徒刑”起步资金', cx + 74, cy + 216);
-    ctx.fillText('曾经错过的实战成长期', cx + 490, cy + 216);
+    ctx.fillText('第一笔“无期徒刑”起步资金', cx + 70, cy + 214, 360);
+    ctx.fillText('曾经错过的实战成长期', cx + 468, cy + 214, 300);
 
     ctx.fillStyle = seedAmount === 0 ? '#D98218' : '#2E8B57';
-    ctx.font = 'bold 44px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(seedAmount === 0 ? '先攒应急钱' : `¥${seedAmount.toLocaleString()}`, cx + 74, cy + 282);
+    ctx.font = 'bold 42px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(seedAmount === 0 ? '先攒应急钱' : `¥${seedAmount.toLocaleString()}`, cx + 70, cy + 278, 360);
+
     ctx.fillStyle = missedYears > 0 ? '#D98218' : '#2E8B57';
-    ctx.fillText(missedYears === 0 ? '从今天起！' : `${missedYears} 年（今天补上）`, cx + 490, cy + 282);
+    if (missedYears === 0) {
+      ctx.font = 'bold 40px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText('从今天起！', cx + 468, cy + 278, 300);
+    } else {
+      ctx.font = 'bold 42px "PingFang SC", "Microsoft YaHei", sans-serif';
+      const yrText = `${missedYears} 年`;
+      ctx.fillText(yrText, cx + 468, cy + 278, 160);
+      const yrW = ctx.measureText(yrText).width;
+      ctx.fillStyle = '#645D56';
+      ctx.font = 'bold 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText('· 今天补上', cx + 476 + yrW, cy + 274, 150);
+    }
 
     // Never do list
     let y = cy + 382;
@@ -190,12 +205,14 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     ctx.font = '16px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText('注：本卡片纯本地生成，仅作观念备忘，不构成任何具体投资建议。', cx + 44, footY + 78);
 
+    const dataUrl = canvas.toDataURL('image/png');
+    setPreviewUrl(dataUrl);
+
     const link = document.createElement('a');
     link.download = `你到底有没有资本-行动单-${dateStr}.png`;
-    link.href = canvas.toDataURL('image/png');
+    link.href = dataUrl;
     link.click();
-    setExportMsg(`已保存《你到底有没有资本-行动单-${dateStr}.png》！`);
-    window.setTimeout(() => setExportMsg(null), 4000);
+    setExportMsg('高清卡片已生成！电脑端已自动下载，手机/微信可直接长按下方图片保存');
   };
 
   return (
@@ -293,8 +310,25 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
         </button>
 
         {exportMsg && (
-          <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 800, color: 'var(--green)', marginTop: 8 }}>
+          <div style={{ marginTop: 10, textAlign: 'center', fontSize: 12.5, fontWeight: 700, color: 'var(--green)' }}>
             {exportMsg}
+          </div>
+        )}
+
+        {previewUrl && (
+          <div style={{ marginTop: 12, textAlign: 'center' }}>
+            <img
+              src={previewUrl}
+              alt="我的《你到底有没有资本》行动清单卡预览"
+              style={{
+                width: '100%',
+                maxWidth: 420,
+                height: 'auto',
+                borderRadius: 12,
+                border: '2px solid var(--ink-border)',
+                boxShadow: '3px 3px 0 var(--ink-border)',
+              }}
+            />
           </div>
         )}
       </div>
