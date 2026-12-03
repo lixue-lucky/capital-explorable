@@ -21,6 +21,7 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
   const leftPrincipal = equalized ? 100000 : 10000;
   const leftProfit = Math.round(leftPrincipal * 0.5);
   const rightProfit = 15000;
+  const bothPulled = pulledLeft && pulledRight;
 
   const pullMachine = (side: 'left' | 'right') => {
     sound.playLever();
@@ -36,7 +37,7 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
 
   return (
     <div>
-      {/* Clean 2-step sub-tabs */}
+      {/* Unified 2-step sub-tabs */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 10 }}>
         <button
           type="button"
@@ -50,7 +51,7 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
             setTab('efficiency');
           }}
         >
-          ① 资金效率对战（1万 vs 10万）
+          ① 资金效率对战
         </button>
         <button
           type="button"
@@ -64,7 +65,7 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
             setTab('unit');
           }}
         >
-          ② 为什么总有人爱买“便宜垃圾股”？
+          ② 单价错觉吐币机
         </button>
       </div>
 
@@ -74,11 +75,11 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
         {tab === 'efficiency' ? (
           <div>
             <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 800, color: 'var(--ink-soft)', marginBottom: 12 }}>
-              同样一年行情，下面两位谁的投资成绩更强？点击选出你心中的赢家
+              同样一年行情，下面两位谁的投资成绩更强？先凭直觉点选一张卡片
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              {/* Left: 10k * 50% */}
+              {/* Left: 10k * 50% (switches to 100k * 50% = 50,000 on equalize) */}
               <button
                 type="button"
                 onClick={() => {
@@ -94,19 +95,36 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
                   background: picked === 'left' || equalized ? 'var(--green-soft)' : 'var(--paper)',
                   border: `2.5px solid ${picked === 'left' || equalized ? 'var(--green)' : 'var(--ink-border)'}`,
                   boxShadow: '3px 3px 0 var(--ink-border)',
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'center' }}>
                   <Character id="turtle" mood={equalized || picked === 'left' ? 'happy' : 'idle'} size={76} />
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 800, marginTop: 4 }}>
+                <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-soft)', marginTop: 4 }}>
                   本金 ¥{leftPrincipal.toLocaleString()}
                 </div>
-                <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--green)', margin: '2px 0' }}>
-                  盈利 +50%
-                </div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink)' }}>
+                {/* Before equalizing: emphasize absolute profit (intuition trap); after equalizing: highlight ratio + huge 50k */}
+                <div
+                  style={{
+                    fontSize: equalized ? 23 : 22,
+                    fontWeight: 900,
+                    color: equalized ? 'var(--green)' : 'var(--ink)',
+                    margin: '4px 0 2px',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
                   赚了 ¥{leftProfit.toLocaleString()}
+                </div>
+                <div
+                  style={{
+                    fontSize: equalized ? 18 : 13,
+                    fontWeight: equalized ? 900 : 700,
+                    color: equalized ? 'var(--green)' : 'var(--ink-soft)',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  收益率 +50%
                 </div>
               </button>
 
@@ -126,44 +144,68 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
                   background: picked === 'right' && !equalized ? 'var(--amber-soft)' : 'var(--paper)',
                   border: `2.5px solid ${picked === 'right' && !equalized ? 'var(--amber)' : 'var(--ink-border)'}`,
                   boxShadow: '3px 3px 0 var(--ink-border)',
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'center' }}>
-                  <Character id="hero" mood={picked === 'right' ? 'sweat' : 'idle'} size={76} />
+                  <Character id="hero" mood={equalized ? 'sweat' : picked === 'right' ? 'happy' : 'idle'} size={76} />
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 800, marginTop: 4 }}>本金 ¥100,000</div>
-                <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--blue)', margin: '2px 0' }}>
-                  盈利 +15%
+                <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-soft)', marginTop: 4 }}>
+                  本金 ¥100,000
                 </div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink)' }}>
+                <div
+                  style={{
+                    fontSize: equalized ? 19 : 24,
+                    fontWeight: 900,
+                    color: equalized ? 'var(--ink-soft)' : 'var(--amber)',
+                    margin: '4px 0 2px',
+                    fontVariantNumeric: 'tabular-nums',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
                   赚了 ¥{rightProfit.toLocaleString()}
+                </div>
+                <div
+                  style={{
+                    fontSize: equalized ? 16 : 13,
+                    fontWeight: equalized ? 800 : 700,
+                    color: equalized ? 'var(--blue)' : 'var(--ink-soft)',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  收益率 +15%
                 </div>
               </button>
             </div>
 
-            <div style={{ textAlign: 'center', marginTop: 14 }}>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => {
-                  const next = !equalized;
-                  setEqualized(next);
-                  if (next) {
-                    setBurstKey((k) => k + 1);
-                    sound.playCoinCascade(5);
-                  } else {
-                    sound.playClick();
-                  }
-                }}
-              >
-                {equalized ? '↩️ 恢复左边 ¥10,000 本金' : '🔄 给左边也换成 ¥100,000 本金看看！'}
-              </button>
+            {/* Reveal equalize button ONLY after user commits to a choice */}
+            <div style={{ textAlign: 'center', marginTop: 14, minHeight: 38, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {picked ? (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    const next = !equalized;
+                    setEqualized(next);
+                    if (next) {
+                      setBurstKey((k) => k + 1);
+                      sound.playCoinCascade(5);
+                    } else {
+                      sound.playClick();
+                    }
+                  }}
+                >
+                  {equalized ? '↩️ 切回左边 ¥10,000 本金对比' : '🔄 给左边也换成 ¥100,000 本金验证真相！'}
+                </button>
+              ) : (
+                <span style={{ fontSize: 12, color: 'var(--ink-soft)' }}>👆 请先点击上方任意一张卡片做出你的判断</span>
+              )}
             </div>
           </div>
         ) : (
           <div>
             <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 800, color: 'var(--ink-soft)', marginBottom: 12 }}>
-              手里有 ¥5,000，假设两只股票今年都涨 +20%——拉下拉杆，看看单价“便宜”到底有没有占到便宜？
+              为什么很多人爱买“便宜垃圾股”？投 ¥5,000、假设都涨 +20%，拉下拉杆亲自验证：
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 10 }}>
@@ -194,8 +236,8 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
               </div>
 
               <div style={{ textAlign: 'center' }}>
-                <Character id="fox" mood={pulledLeft && pulledRight ? 'sweat' : 'idle'} size={70} />
-                {pulledLeft && pulledRight && (
+                <Character id="fox" mood={bothPulled ? 'sweat' : 'idle'} size={70} />
+                {bothPulled && (
                   <div style={{ marginTop: 4 }}>
                     <span className="stamp-badge stamp-green" style={{ fontSize: 12, padding: '2px 7px' }}>
                       完全一样！
@@ -237,21 +279,29 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
       <div className="narrative-deck">
         <p className="subtitle-text">
           {tab === 'efficiency' ? (
-            equalized || picked === 'left' ? (
+            equalized ? (
               <>
                 <strong>突破一：投资看的是「盈亏比例（资金效率）」，不是本金大小，也不是盈亏绝对值！</strong>
                 <br />
-                几千块钱其实就能正儿八经开始起步，别再说“我没多少钱，投资跟我没关系”。
+                同样 10 万本金，+50% 赚 5 万，是 +15% 的三倍多——几千块其实就足以开始练资金效率。
               </>
             ) : picked === 'right' ? (
               <>
-                15,000 确实比 5,000 看起来多，但那是靠 10 倍本金堆出来的——点上面的 <strong>「换成同等 ¥100,000」</strong> 看看谁效率更高！
+                15,000 确实比 5,000 看起来多三倍，但那是靠 10 倍本金堆出来的。
+                <br />
+                点上面的 <strong>「给左边也换成 ¥100,000 本金验证真相！」</strong> 看看反转！
+              </>
+            ) : picked === 'left' ? (
+              <>
+                直觉很准！左边虽然只赚了 ¥5,000，但资金效率高得多——
+                <br />
+                点上面的 <strong>「给左边也换成 ¥100,000 本金验证真相！」</strong> 亲眼看看差距！
               </>
             ) : (
               <>
                 绝大多数人止步不前的第一个陷阱，就是觉得“自己反正没多少钱”。
                 <br />
-                先选一选：<strong>1 万赚 50%</strong> 和 <strong>10 万赚 15%</strong>，到底谁更厉害？
+                先选一选：<strong>赚了 ¥5,000</strong> 和 <strong>赚了 ¥15,000</strong>，到底谁更厉害？
               </>
             )
           ) : (
@@ -264,21 +314,22 @@ export function Scene2RatioBreakthrough({ onNext }: Scene2Props) {
         </p>
 
         <div className="action-row">
-          {tab === 'efficiency' && (
+          {tab === 'efficiency' && equalized ? (
             <button
               type="button"
-              className="btn"
+              className="btn btn-primary"
               onClick={() => {
                 sound.playClick();
                 setTab('unit');
               }}
             >
-              顺便玩一下：单价错觉吐币机 🎰
+              继续验证：② 单价错觉吐币机 →
             </button>
-          )}
+          ) : null}
+
           <button
             type="button"
-            className="btn btn-green"
+            className={`btn ${tab === 'unit' && bothPulled ? 'btn-green' : tab === 'efficiency' && equalized ? '' : 'btn-green'}`}
             onClick={() => {
               sound.playPageTurn();
               onNext();
