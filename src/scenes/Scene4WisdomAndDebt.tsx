@@ -50,23 +50,25 @@ function buildSimpleRace(): RacerFrame[][] {
 
     if (foxIn) {
       if (p > foxPeak) foxPeak = p;
-      if (m > 0 && (p - foxPeak) / foxPeak <= -0.22) {
-        foxCash = foxShares * p;
+      // Realistic panic selling: breaks down near market bottom (-33% from peak)
+      if (m > 0 && (p - foxPeak) / foxPeak <= -0.33) {
+        foxCash = foxShares * p * 0.995; // mild friction
         foxShares = 0;
         foxIn = false;
         foxTrough = p;
-        foxTag = '恐慌割肉';
+        foxTag = '地板割肉';
       } else {
-        foxTag = p > 1.2 ? '追高冲进' : '盯盘焦虑';
+        foxTag = p > 1.2 ? '高位追涨' : '盯盘焦虑';
       }
     } else {
       if (p < foxTrough) foxTrough = p;
-      if ((p - foxTrough) / foxTrough >= 0.28) {
-        foxShares = foxCash / p;
+      // Realistic FOMO chasing: only dares to jump back in after a +65% surge from trough
+      if ((p - foxTrough) / foxTrough >= 0.65) {
+        foxShares = (foxCash * 0.995) / p;
         foxCash = 0;
         foxIn = true;
         foxPeak = p;
-        foxTag = '高位追回';
+        foxTag = '狂热追高';
       }
     }
     const foxEq = Math.round(foxIn ? foxShares * p : foxCash);
