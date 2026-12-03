@@ -2,51 +2,143 @@ import { useState } from 'react';
 import { Character } from '../components/Characters';
 import { sound } from '../utils/sound';
 
-const NEVER_DO = [
+const NEVER_SUGGESTIONS = [
   '绝不借钱投资，不碰高息杠杆',
-  '绝不用随时要花的生活费假装资本',
-  '绝不因单价“便宜”乱买垃圾资产',
+  '绝不用生活费假装资本',
+  '绝不听消息追涨杀跌',
+  '绝不因单价便宜买垃圾股',
 ];
 
-const MUST_DO = [
-  '把注意力放在「盈亏比例」而不是绝对金额',
-  '先留好应急钱，给多余闲钱判“无期徒刑”',
-  '尽早用小额资金实战复盘，养成长期思考习惯',
+const MUST_SUGGESTIONS = [
+  '盯紧盈亏比例，不纠结绝对值',
+  '闲钱判无期徒刑，忘掉短期波动',
+  '每笔操作写下买入理由并复盘',
+  '持续学习，只买看得懂的好资产',
 ];
+
+const NEXT_STEPS = [
+  { id: 'isolate', label: '📦 隔出独立的“长期闲钱账户”，与生活费物理隔离' },
+  { id: 'learn', label: '📚 先放货币基金，花 30 天读懂 1 本经典投资书/宽基常识' },
+  { id: 'practice', label: '🧪 拿起步金的 10% 极小额试水，写下第一篇实战复盘日记' },
+  { id: 'custom', label: '✍️ 自定义我的明天第一步…' },
+] as const;
+
+type NextStepId = (typeof NEXT_STEPS)[number]['id'];
 
 interface Scene5Props {
   onRestart: () => void;
 }
 
+/** Helper to wrap CJK/Latin mixed text cleanly inside maxWidth on Canvas */
+function drawWrappedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number,
+  maxLines = 2
+): number {
+  const chars = Array.from(text);
+  let line = '';
+  let linesDrawn = 0;
+
+  for (let i = 0; i < chars.length; i++) {
+    const testLine = line + chars[i];
+    if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+      linesDrawn++;
+      if (linesDrawn >= maxLines) {
+        ctx.fillText(line.slice(0, -1) + '…', x, y);
+        return y + lineHeight;
+      }
+      ctx.fillText(line, x, y);
+      y += lineHeight;
+      line = chars[i];
+    } else {
+      line = testLine;
+    }
+  }
+  if (line) {
+    ctx.fillText(line, x, y);
+    y += lineHeight;
+  }
+  return y;
+}
+
 export function Scene5ActionList({ onRestart }: Scene5Props) {
   const [missedYears, setMissedYears] = useState(3);
   const [seedAmount, setSeedAmount] = useState(5000);
-  const [neverChecked, setNeverChecked] = useState<boolean[]>([true, true, true]);
-  const [mustChecked, setMustChecked] = useState<boolean[]>([true, true, true]);
+
+  // User-authored rules (start with 1 empty input + quick-add inspiration chips, max 3 each)
+  const [neverItems, setNeverItems] = useState<string[]>([]);
+  const [neverDraft, setNeverDraft] = useState('');
+
+  const [mustItems, setMustItems] = useState<string[]>([]);
+  const [mustDraft, setMustDraft] = useState('');
+
+  // Concrete "What do I do tomorrow?" bridge
+  const [nextStepId, setNextStepId] = useState<NextStepId>('isolate');
+  const [customNextStep, setCustomNextStep] = useState('');
+  const [signerName, setSignerName] = useState('');
+
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  const toggleNever = (idx: number) => {
+  const addNever = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || neverItems.includes(trimmed) || neverItems.length >= 3) return;
     sound.playClick();
-    setNeverChecked((prev) => prev.map((v, i) => (i === idx ? !v : v)));
+    setNeverItems((prev) => [...prev, trimmed]);
+    setNeverDraft('');
   };
 
-  const toggleMust = (idx: number) => {
+  const removeNever = (idx: number) => {
     sound.playClick();
-    setMustChecked((prev) => prev.map((v, i) => (i === idx ? !v : v)));
+    setNeverItems((prev) => prev.filter((_, i) => i !== idx));
   };
+
+  const addMust = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || mustItems.includes(trimmed) || mustItems.length >= 3) return;
+    sound.playClick();
+    setMustItems((prev) => [...prev, trimmed]);
+    setMustDraft('');
+  };
+
+  const removeMust = (idx: number) => {
+    sound.playClick();
+    setMustItems((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const resolvedNextStep = (() => {
+    if (nextStepId === 'custom') {
+      return customNextStep.trim() || '先隔出一笔长期闲钱，开启自己的实战学习';
+    }
+    const found = NEXT_STEPS.find((s) => s.id === nextStepId);
+    return found ? found.label : NEXT_STEPS[0].label;
+  })();
 
   const handleDownloadCard = () => {
     sound.playStamp('good');
     const today = new Date();
     const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
 
-    const selectedNever = NEVER_DO.filter((_, i) => neverChecked[i]);
-    const selectedMust = MUST_DO.filter((_, i) => mustChecked[i]);
+    // Include any unsubmitted draft text automatically so users never lose what they typed!
+    const finalNever = [...neverItems];
+    if (neverDraft.trim() && !finalNever.includes(neverDraft.trim()) && finalNever.length < 3) {
+      finalNever.push(neverDraft.trim());
+    }
+    const finalMust = [...mustItems];
+    if (mustDraft.trim() && !finalMust.includes(mustDraft.trim()) && finalMust.length < 3) {
+      finalMust.push(mustDraft.trim());
+    }
+
+    const displayNever = finalNever.length > 0 ? finalNever : ['（留白：先想清楚自己最不能碰的红线）'];
+    const displayMust = finalMust.length > 0 ? finalMust : ['（留白：写下一条从此必须坚持的习惯）'];
 
     const width = 920;
-    const height = 1040;
-    const dpr = 2; // 2x HiDPI crisp PNG for mobile Retina screens (1840x2080)
+    const height = 1180;
+    const dpr = 2; // 1840 x 2360 crisp HiDPI PNG
     const canvas = document.createElement('canvas');
     canvas.width = width * dpr;
     canvas.height = height * dpr;
@@ -87,12 +179,13 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
 
     // Header
     ctx.fillStyle = '#D98218';
-    ctx.font = 'bold 21px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(`你到底有没有资本 · 行动清单纪念卡   |   ${dateStr}`, cx + 44, cy + 66);
+    ctx.font = 'bold 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(`你到底有没有资本 · 个人行动契约卡   |   ${dateStr}`, cx + 44, cy + 64);
 
+    const cardTitle = signerName.trim() ? `${signerName.trim()}的资本起步单` : '我的有效资本起步单';
     ctx.fillStyle = '#2B2826';
-    ctx.font = 'bold 40px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('我的有效资本起步单', cx + 44, cy + 124);
+    ctx.font = 'bold 38px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(cardTitle, cx + 44, cy + 122, 520);
 
     // Stamp
     ctx.save();
@@ -116,130 +209,136 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     ctx.strokeStyle = '#2B2826';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(cx + 44, cy + 168, cw - 88, 152, 16);
+    ctx.roundRect(cx + 44, cy + 162, cw - 88, 146, 16);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#645D56';
-    ctx.font = 'bold 21px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('第一笔“无期徒刑”起步资金', cx + 70, cy + 214, 360);
-    ctx.fillText('曾经错过的实战成长期', cx + 468, cy + 214, 300);
+    ctx.font = 'bold 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('第一笔“无期徒刑”起步资金', cx + 70, cy + 206, 360);
+    ctx.fillText('曾经错过的实战成长期', cx + 468, cy + 206, 300);
 
     ctx.fillStyle = seedAmount === 0 ? '#D98218' : '#2E8B57';
     ctx.font = 'bold 42px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(seedAmount === 0 ? '先攒应急钱' : `¥${seedAmount.toLocaleString()}`, cx + 70, cy + 278, 360);
+    ctx.fillText(seedAmount === 0 ? '先攒应急钱' : `¥${seedAmount.toLocaleString()}`, cx + 70, cy + 270, 360);
 
     ctx.fillStyle = missedYears > 0 ? '#D98218' : '#2E8B57';
     if (missedYears === 0) {
       ctx.font = 'bold 40px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText('从今天起！', cx + 468, cy + 278, 300);
+      ctx.fillText('从今天起！', cx + 468, cy + 270, 300);
     } else {
       ctx.font = 'bold 42px "PingFang SC", "Microsoft YaHei", sans-serif';
       const yrText = `${missedYears} 年`;
-      ctx.fillText(yrText, cx + 468, cy + 278, 160);
+      ctx.fillText(yrText, cx + 468, cy + 270, 160);
       const yrW = ctx.measureText(yrText).width;
       ctx.fillStyle = '#645D56';
       ctx.font = 'bold 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText('· 今天补上', cx + 476 + yrW, cy + 274, 150);
+      ctx.fillText('· 今天补上', cx + 476 + yrW, cy + 266, 150);
     }
 
     // Never do list
-    let y = cy + 382;
+    let y = cy + 364;
     ctx.fillStyle = '#D6453A';
-    ctx.font = 'bold 25px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('🚫 绝对不能做的事', cx + 44, y);
-    y += 42;
+    ctx.font = 'bold 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('🚫 我给自己立的红线（绝对不能做）', cx + 44, y);
+    y += 40;
     ctx.font = '22px "PingFang SC", "Microsoft YaHei", sans-serif';
-    if (selectedNever.length === 0) {
-      ctx.fillStyle = '#645D56';
-      ctx.fillText('（未勾选）', cx + 48, y);
-      y += 42;
-    } else {
-      selectedNever.forEach((item) => {
-        ctx.fillStyle = '#D6453A';
-        ctx.fillText('✕', cx + 48, y);
-        ctx.fillStyle = '#2B2826';
-        ctx.fillText(item, cx + 84, y);
-        y += 42;
-      });
-    }
+    displayNever.forEach((item) => {
+      ctx.fillStyle = '#D6453A';
+      ctx.fillText('✕', cx + 48, y);
+      ctx.fillStyle = finalNever.length > 0 ? '#2B2826' : '#645D56';
+      y = drawWrappedText(ctx, item, cx + 82, y, cw - 140, 36, 2);
+      y += 6;
+    });
 
     // Must do list
-    y += 24;
+    y += 16;
     ctx.fillStyle = '#2E8B57';
-    ctx.font = 'bold 25px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('✅ 从此必须做的事', cx + 44, y);
-    y += 42;
+    ctx.font = 'bold 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('✅ 我从此必须坚持的事', cx + 44, y);
+    y += 40;
     ctx.font = '22px "PingFang SC", "Microsoft YaHei", sans-serif';
-    if (selectedMust.length === 0) {
-      ctx.fillStyle = '#645D56';
-      ctx.fillText('（未勾选）', cx + 48, y);
-      y += 42;
-    } else {
-      selectedMust.forEach((item) => {
-        ctx.fillStyle = '#2E8B57';
-        ctx.fillText('✓', cx + 48, y);
-        ctx.fillStyle = '#2B2826';
-        ctx.fillText(item, cx + 84, y);
-        y += 42;
-      });
-    }
+    displayMust.forEach((item) => {
+      ctx.fillStyle = '#2E8B57';
+      ctx.fillText('✓', cx + 48, y);
+      ctx.fillStyle = finalMust.length > 0 ? '#2B2826' : '#645D56';
+      y = drawWrappedText(ctx, item, cx + 82, y, cw - 140, 36, 2);
+      y += 6;
+    });
+
+    // Tomorrow's concrete step box (bridges the "Then what?" gap!)
+    const stepBoxY = Math.max(y + 18, cy + ch - 266);
+    ctx.fillStyle = '#E9F1F8';
+    ctx.strokeStyle = '#3B6FA0';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(cx + 44, stepBoxY, cw - 88, 114, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#3B6FA0';
+    ctx.font = 'bold 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('🚀 明天就能迈出的第 1 小步', cx + 68, stepBoxY + 38);
+
+    ctx.fillStyle = '#2B2826';
+    ctx.font = 'bold 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+    drawWrappedText(ctx, resolvedNextStep, cx + 68, stepBoxY + 76, cw - 136, 30, 2);
 
     // Footer + Credits
-    const footY = cy + ch - 110;
+    const footY = cy + ch - 102;
     ctx.strokeStyle = 'rgba(43, 40, 38, 0.25)';
     ctx.setLineDash([6, 6]);
     ctx.beginPath();
-    ctx.moveTo(cx + 44, footY - 28);
-    ctx.lineTo(cx + cw - 44, footY - 28);
+    ctx.moveTo(cx + 44, footY - 26);
+    ctx.lineTo(cx + cw - 44, footY - 26);
     ctx.stroke();
     ctx.setLineDash([]);
 
     ctx.fillStyle = '#2B2826';
     ctx.font = 'bold 21px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('“关于资本的思考，一旦开始就不应该停止。”', cx + 44, footY + 8);
+    ctx.fillText('“关于资本的思考，一旦开始就不应该停止。”', cx + 44, footY + 10);
 
     ctx.fillStyle = '#645D56';
-    ctx.font = '19px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '18px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText('交互科普剧场 · GitHub @lixue-lucky · 微信公众号：李雪的成长笔记', cx + 44, footY + 48);
-    ctx.font = '16px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('注：本卡片纯本地生成，仅作观念备忘，不构成任何具体投资建议。', cx + 44, footY + 78);
+    ctx.font = '15px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('注：本卡片纯本地生成，仅作个人观念备忘，不构成任何具体投资建议。', cx + 44, footY + 76);
 
     const dataUrl = canvas.toDataURL('image/png');
     setPreviewUrl(dataUrl);
 
     const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
     if (isWeChat) {
-      setExportMsg('高清卡片已生成！请直接长按下方图片保存到相册或转发给朋友 👇');
+      setExportMsg('你的专属行动契约卡已生成！请直接长按下方图片保存到相册或发朋友圈 👇');
     } else {
       try {
         const link = document.createElement('a');
-        link.download = `你到底有没有资本-行动单-${dateStr}.png`;
+        link.download = `你到底有没有资本-行动契约卡-${dateStr}.png`;
         link.href = dataUrl;
         link.click();
       } catch {
         // Fallback to inline preview image below
       }
-      setExportMsg('高清卡片已生成！电脑端已自动下载，手机端也可直接长按下方图片保存 👇');
+      setExportMsg('你的专属行动契约卡已生成！电脑端已自动下载，手机端可直接长按下方图片保存 👇');
     }
   };
 
   return (
     <div>
       <div className="stage-canvas weather-sunny">
-        {/* Top companion + 2 soulful sliders */}
+        {/* Top companion */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-          <Character id="turtle" mood="happy" size={64} />
+          <Character id="turtle" mood="happy" size={62} />
           <div>
-            <div style={{ fontSize: 16, fontWeight: 900 }}>知道没用，做到才行——30 秒拉一张你的严肃清单</div>
-            <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>纯浏览器本地计算，不上传任何数字</div>
+            <div style={{ fontSize: 16, fontWeight: 900 }}>亲手写下你的资本契约——写下来的，才真正属于你</div>
+            <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>纯浏览器本地生成，不上传任何文字与数字</div>
           </div>
         </div>
 
         {/* Question 1: Missed years */}
         <div style={{ background: 'var(--paper)', border: '1.5px solid rgba(43,40,38,0.25)', borderRadius: 12, padding: '10px 14px', marginBottom: 10 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, fontSize: 13, fontWeight: 800, marginBottom: 6 }}>
-            <span>① 如果 ¥5,000 就能正儿八经开始，你最早几年前其实就能起步？</span>
+            <span>① 如果 ¥5,000 就能起步，你最早几年前其实就能开始？</span>
             <span className="text-amber">{missedYears === 0 ? '就是今年' : `${missedYears} 年前`}</span>
           </div>
           <input
@@ -260,7 +359,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
           </div>
         </div>
 
-        {/* Question 2: Amount for life sentence */}
+        {/* Question 2: Seed amount */}
         <div style={{ background: 'var(--paper)', border: '1.5px solid rgba(43,40,38,0.25)', borderRadius: 12, padding: '10px 14px', marginBottom: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, fontSize: 13, fontWeight: 800, marginBottom: 6 }}>
             <span>② 留好日常应急钱后，今天你敢给多少钱判“无期徒刑”？</span>
@@ -288,35 +387,290 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
           </div>
         </div>
 
-        {/* Question 3: Never do vs Must do */}
-        <div style={{ fontSize: 12, color: 'var(--ink-soft)', fontWeight: 700, marginBottom: 6 }}>
-          ③ 确认你的严肃承诺（已勾 {neverChecked.filter(Boolean).length + mustChecked.filter(Boolean).length} / 6 条，取消勾选会实时同步到导出的 PNG）：
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10, marginBottom: 14 }}>
+        {/* Question 3: Self-authored Never Do & Must Do with inspiration chips */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 10, marginBottom: 12 }}>
+          {/* Never Do builder */}
           <div style={{ background: 'var(--red-soft)', border: '1.5px solid var(--red)', borderRadius: 12, padding: '10px 12px' }}>
-            <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--red)', marginBottom: 6 }}>🚫 绝对不能做</div>
-            {NEVER_DO.map((item, idx) => (
-              <label key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 7, fontSize: 12.5, marginBottom: 6, cursor: 'pointer' }}>
-                <input type="checkbox" checked={neverChecked[idx]} onChange={() => toggleNever(idx)} style={{ marginTop: 3, accentColor: 'var(--red)' }} />
-                <span>{item}</span>
-              </label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 900, color: 'var(--red)', marginBottom: 6 }}>
+              <span>③ 🚫 绝对不能做（亲手写或点灵感）</span>
+              <span>{neverItems.length}/3</span>
+            </div>
+
+            {/* Added user items */}
+            {neverItems.map((item, idx) => (
+              <div
+                key={`${item}-${idx}`}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 6,
+                  padding: '5px 8px',
+                  marginBottom: 5,
+                  background: '#FFFDF8',
+                  border: '1.5px solid rgba(214,69,58,0.45)',
+                  borderRadius: 8,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                }}
+              >
+                <span>✕ {item}</span>
+                <button
+                  type="button"
+                  onClick={() => removeNever(idx)}
+                  aria-label="删除此条"
+                  style={{ border: 'none', background: 'transparent', color: 'var(--ink-soft)', cursor: 'pointer', fontSize: 13, padding: '0 2px' }}
+                >
+                  ×
+                </button>
+              </div>
             ))}
+
+            {/* Custom input */}
+            {neverItems.length < 3 && (
+              <div style={{ display: 'flex', gap: 5, marginBottom: 6 }}>
+                <input
+                  type="text"
+                  value={neverDraft}
+                  onChange={(e) => setNeverDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addNever(neverDraft);
+                    }
+                  }}
+                  maxLength={28}
+                  placeholder="写下你最不能碰的一条红线…"
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    padding: '6px 8px',
+                    fontSize: 12.5,
+                    fontFamily: 'inherit',
+                    background: '#FFFDF8',
+                    border: '1.5px solid var(--red)',
+                    borderRadius: 8,
+                    color: 'var(--ink)',
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  style={{ padding: '4px 10px', fontSize: 12 }}
+                  onClick={() => addNever(neverDraft)}
+                  disabled={!neverDraft.trim()}
+                >
+                  添加
+                </button>
+              </div>
+            )}
+
+            {/* Quick inspiration chips */}
+            {neverItems.length < 3 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                {NEVER_SUGGESTIONS.filter((s) => !neverItems.includes(s)).map((sug) => (
+                  <button
+                    key={sug}
+                    type="button"
+                    onClick={() => addNever(sug)}
+                    style={{
+                      border: '1px dashed rgba(214,69,58,0.55)',
+                      background: 'rgba(255,253,248,0.75)',
+                      color: '#9b2d24',
+                      borderRadius: 999,
+                      padding: '2px 8px',
+                      fontSize: 11,
+                      fontFamily: 'inherit',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    + {sug}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
+          {/* Must Do builder */}
           <div style={{ background: 'var(--green-soft)', border: '1.5px solid var(--green)', borderRadius: 12, padding: '10px 12px' }}>
-            <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--green)', marginBottom: 6 }}>✅ 从此必须做</div>
-            {MUST_DO.map((item, idx) => (
-              <label key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 7, fontSize: 12.5, marginBottom: 6, cursor: 'pointer' }}>
-                <input type="checkbox" checked={mustChecked[idx]} onChange={() => toggleMust(idx)} style={{ marginTop: 3, accentColor: 'var(--green)' }} />
-                <span>{item}</span>
-              </label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 900, color: 'var(--green)', marginBottom: 6 }}>
+              <span>③ ✅ 从此必须做（亲手写或点灵感）</span>
+              <span>{mustItems.length}/3</span>
+            </div>
+
+            {mustItems.map((item, idx) => (
+              <div
+                key={`${item}-${idx}`}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 6,
+                  padding: '5px 8px',
+                  marginBottom: 5,
+                  background: '#FFFDF8',
+                  border: '1.5px solid rgba(46,139,87,0.45)',
+                  borderRadius: 8,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                }}
+              >
+                <span>✓ {item}</span>
+                <button
+                  type="button"
+                  onClick={() => removeMust(idx)}
+                  aria-label="删除此条"
+                  style={{ border: 'none', background: 'transparent', color: 'var(--ink-soft)', cursor: 'pointer', fontSize: 13, padding: '0 2px' }}
+                >
+                  ×
+                </button>
+              </div>
             ))}
+
+            {mustItems.length < 3 && (
+              <div style={{ display: 'flex', gap: 5, marginBottom: 6 }}>
+                <input
+                  type="text"
+                  value={mustDraft}
+                  onChange={(e) => setMustDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addMust(mustDraft);
+                    }
+                  }}
+                  maxLength={28}
+                  placeholder="写下你从此要坚持的一个习惯…"
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    padding: '6px 8px',
+                    fontSize: 12.5,
+                    fontFamily: 'inherit',
+                    background: '#FFFDF8',
+                    border: '1.5px solid var(--green)',
+                    borderRadius: 8,
+                    color: 'var(--ink)',
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  style={{ padding: '4px 10px', fontSize: 12 }}
+                  onClick={() => addMust(mustDraft)}
+                  disabled={!mustDraft.trim()}
+                >
+                  添加
+                </button>
+              </div>
+            )}
+
+            {mustItems.length < 3 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                {MUST_SUGGESTIONS.filter((s) => !mustItems.includes(s)).map((sug) => (
+                  <button
+                    key={sug}
+                    type="button"
+                    onClick={() => addMust(sug)}
+                    style={{
+                      border: '1px dashed rgba(46,139,87,0.55)',
+                      background: 'rgba(255,253,248,0.75)',
+                      color: '#1e643d',
+                      borderRadius: 999,
+                      padding: '2px 8px',
+                      fontSize: 11,
+                      fontFamily: 'inherit',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    + {sug}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
-        <button type="button" className="btn btn-green" style={{ width: '100%' }} onClick={handleDownloadCard}>
-          🖼️ 保存我的《你到底有没有资本》行动清单卡（PNG）
-        </button>
+        {/* Question 4: Bridge the "Then what?" gap — Tomorrow's first concrete step */}
+        <div style={{ background: 'var(--blue-soft)', border: '1.5px solid var(--blue)', borderRadius: 12, padding: '10px 14px', marginBottom: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--blue)', marginBottom: 8 }}>
+            ④ 知道今天就能开始了，然后呢？选一个「明天就能迈出的第 1 小步」：
+          </div>
+          <div style={{ display: 'grid', gap: 6 }}>
+            {NEXT_STEPS.map((st) => {
+              const active = nextStepId === st.id;
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setNextStepId(st.id);
+                  }}
+                  style={{
+                    textAlign: 'left',
+                    padding: '7px 10px',
+                    fontSize: 12.5,
+                    fontWeight: active ? 800 : 600,
+                    fontFamily: 'inherit',
+                    color: 'var(--ink)',
+                    background: active ? '#FFFDF8' : 'rgba(255,253,248,0.55)',
+                    border: `1.5px solid ${active ? 'var(--blue)' : 'rgba(59,111,160,0.3)'}`,
+                    borderRadius: 8,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {active ? '● ' : '○ '}
+                  {st.label}
+                </button>
+              );
+            })}
+          </div>
+          {nextStepId === 'custom' && (
+            <input
+              type="text"
+              value={customNextStep}
+              onChange={(e) => setCustomNextStep(e.target.value)}
+              maxLength={36}
+              placeholder="写下你明天准备做的第一件小事（例如：整理收支账单、读《聪明的投资者》）"
+              style={{
+                width: '100%',
+                marginTop: 8,
+                padding: '7px 10px',
+                fontSize: 12.5,
+                fontFamily: 'inherit',
+                background: '#FFFDF8',
+                border: '1.5px solid var(--blue)',
+                borderRadius: 8,
+                color: 'var(--ink)',
+              }}
+            />
+          )}
+        </div>
+
+        {/* Optional signature + Export button */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <input
+            type="text"
+            value={signerName}
+            onChange={(e) => setSignerName(e.target.value)}
+            maxLength={12}
+            placeholder="立誓人昵称（选填）"
+            style={{
+              width: 156,
+              padding: '10px 12px',
+              fontSize: 13.5,
+              fontFamily: 'inherit',
+              background: 'var(--paper)',
+              border: '2px solid var(--ink-border)',
+              borderRadius: 12,
+              color: 'var(--ink)',
+            }}
+          />
+          <button type="button" className="btn btn-green" style={{ flex: 1, minWidth: 210 }} onClick={handleDownloadCard}>
+            🖼️ 生成我的专属《行动契约卡》PNG
+          </button>
+        </div>
 
         {exportMsg && (
           <div style={{ marginTop: 10, textAlign: 'center', fontSize: 12.5, fontWeight: 700, color: 'var(--green)' }}>
@@ -328,7 +682,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
           <div style={{ marginTop: 12, textAlign: 'center' }}>
             <img
               src={previewUrl}
-              alt="我的《你到底有没有资本》行动清单卡预览"
+              alt="我的《你到底有没有资本》个人行动契约卡预览"
               style={{
                 width: '100%',
                 maxWidth: 420,
