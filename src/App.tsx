@@ -1,21 +1,19 @@
 import { useState } from 'react';
-import { Scene0Title } from './scenes/Scene0Title';
-import { Scene1CoinMachines } from './scenes/Scene1CoinMachines';
-import { Scene2TurnGame } from './scenes/Scene2TurnGame';
-import { Scene3CastIntro } from './scenes/Scene3CastIntro';
-import { Scene4Tournament } from './scenes/Scene4Tournament';
-import { Scene5MudPit } from './scenes/Scene5MudPit';
-import { Scene6Finale } from './scenes/Scene6Finale';
+import { Scene0Opening } from './scenes/Scene0Opening';
+import { Scene1ThreeElements } from './scenes/Scene1ThreeElements';
+import { Scene2RatioBreakthrough } from './scenes/Scene2RatioBreakthrough';
+import { Scene3LifeSentence } from './scenes/Scene3LifeSentence';
+import { Scene4WisdomAndDebt } from './scenes/Scene4WisdomAndDebt';
+import { Scene5ActionList } from './scenes/Scene5ActionList';
 import { sound } from './utils/sound';
 
 const CHAPTERS = [
   { label: '开场' },
-  { label: '吐币机' },
-  { label: '暴风雨' },
-  { label: '选手们' },
-  { label: '锦标赛' },
-  { label: '泥坑学费' },
-  { label: '带走种子' },
+  { label: '三要素' },
+  { label: '盈亏比例' },
+  { label: '无期徒刑' },
+  { label: '智慧与借钱' },
+  { label: '行动单' },
 ];
 
 export function App() {
@@ -107,15 +105,14 @@ export function App() {
         </div>
       </header>
 
-      {/* Active Scene Stage (key forces fresh entrance transition per chapter) */}
+      {/* Active Scene Stage */}
       <main className="theater-main" key={scene}>
-        {scene === 0 && <Scene0Title onStart={() => goTo(1)} />}
-        {scene === 1 && <Scene1CoinMachines onNext={() => goTo(2)} />}
-        {scene === 2 && <Scene2TurnGame onNext={() => goTo(3)} />}
-        {scene === 3 && <Scene3CastIntro onNext={() => goTo(4)} />}
-        {scene === 4 && <Scene4Tournament onNext={() => goTo(5)} />}
-        {scene === 5 && <Scene5MudPit onNext={() => goTo(6)} />}
-        {scene === 6 && <Scene6Finale onRestart={() => goTo(0)} />}
+        {scene === 0 && <Scene0Opening onStart={() => goTo(1)} />}
+        {scene === 1 && <Scene1ThreeElements onNext={() => goTo(2)} />}
+        {scene === 2 && <Scene2RatioBreakthrough onNext={() => goTo(3)} />}
+        {scene === 3 && <Scene3LifeSentence onNext={() => goTo(4)} />}
+        {scene === 4 && <Scene4WisdomAndDebt onNext={() => goTo(5)} />}
+        {scene === 5 && <Scene5ActionList onRestart={() => goTo(0)} />}
       </main>
 
       {/* Bottom Chapter Dots + Book Page Counter */}
@@ -123,18 +120,18 @@ export function App() {
         <div className="chapter-dots-list">
           {CHAPTERS.map((ch, idx) => (
             <button
-              key={idx}
+              key={ch.label}
               type="button"
               className={`dot-btn ${scene === idx ? 'is-active' : ''} ${idx < maxReached && idx !== scene ? 'is-done' : ''}`}
               onClick={() => {
                 sound.playPageTurn();
                 goTo(idx);
               }}
-              title={ch.label ? `${idx + 1}. ${ch.label}` : '回到开始'}
-              aria-label={ch.label ? `第 ${idx + 1} 幕 ${ch.label}` : '回到开始'}
+              title={`${idx + 1}. ${ch.label}`}
+              aria-label={`第 ${idx + 1} 幕 ${ch.label}`}
             >
               <span className="dot-circle" />
-              {ch.label && <span className="dot-label">{ch.label}</span>}
+              <span className="dot-label">{ch.label}</span>
             </button>
           ))}
         </div>

@@ -9,7 +9,7 @@ interface Scene0Props {
   onStart: () => void;
 }
 
-export function Scene0Title({ onStart }: Scene0Props) {
+export function Scene0Opening({ onStart }: Scene0Props) {
   const [poked, setPoked] = useState<Exclude<CharId, 'hero'> | null>(null);
   const [burstKey, setBurstKey] = useState(0);
 
@@ -28,10 +28,10 @@ export function Scene0Title({ onStart }: Scene0Props) {
           钱 ≠ 资本
         </h1>
         <p style={{ margin: '0 auto 22px', maxWidth: 440, fontSize: 16, color: 'var(--ink-soft)', fontWeight: 600 }}>
-          一个关于本金、时间与认知的交互实验
+          一堆砖头摆在空地上不叫房子，一堆钱躺在账户里也不叫资本
         </p>
 
-        {/* Living cast lineup */}
+        {/* Unified minimalist bean cast */}
         <div
           style={{
             display: 'flex',
@@ -66,7 +66,6 @@ export function Scene0Title({ onStart }: Scene0Props) {
           ))}
         </div>
 
-        {/* Speech bubble when poking a character */}
         <div style={{ minHeight: 42, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
           {poked ? (
             <span className="speech-bubble">
@@ -74,16 +73,16 @@ export function Scene0Title({ onStart }: Scene0Props) {
               {CHARACTER_META[poked].quote}
             </span>
           ) : (
-            <span style={{ fontSize: 12, color: 'var(--ink-soft)' }}>（点一点上面任意一个小人打个招呼 👆）</span>
+            <span style={{ fontSize: 12, color: 'var(--ink-soft)' }}>（戳一戳上面任意一个小人打个招呼 👆）</span>
           )}
         </div>
       </div>
 
       <div className="narrative-deck">
         <p className="subtitle-text">
-          同样是手里的一笔钱，为什么有人越滚越大，有人却总在黎明前被踢出局？
+          有钱，和有资本，其实是完全不同的两回事。
           <br />
-          别听大道理——<strong>亲自上台玩几局就懂了。</strong>
+          花 5 分钟亲手玩完这几个小实验，<strong>看看普通人手里的钱，怎么真正变成资本。</strong>
         </p>
         <div className="action-row">
           <button

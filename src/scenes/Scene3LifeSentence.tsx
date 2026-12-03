@@ -1,0 +1,316 @@
+import { useState } from 'react';
+import { Character, type CharMood } from '../components/Characters';
+import { CoinBurst } from '../components/CoinBurst';
+import { sound } from '../utils/sound';
+
+type MindsetMode = 'forced-2y' | 'life-sentence';
+
+interface StepInfo {
+  label: string;
+  price: number;
+  weather: 'sunny' | 'storm' | 'recover';
+  marketText: string;
+}
+
+const STEPS: StepInfo[] = [
+  { label: '第 1 个月 · 起步', price: 1.0, weather: 'sunny', marketText: '你把一笔闲钱投入市场，一切风平浪静。' },
+  { label: '第 10 个月 · 暴跌 -35%', price: 0.65, weather: 'storm', marketText: '市场突遇大跌！账面缩水 35%，群里都在喊“快跑”！' },
+  { label: '第 24 个月 · 反弹 +35%', price: 1.35, weather: 'recover', marketText: '两年过去，市场走出低谷，账面比最初涨了 +35%！' },
+];
+
+interface Scene3Props {
+  onNext: () => void;
+}
+
+export function Scene3LifeSentence({ onNext }: Scene3Props) {
+  const [mode, setMode] = useState<MindsetMode>('forced-2y');
+  const [stepIdx, setStepIdx] = useState(0);
+  const [panicSold, setPanicSold] = useState(false);
+  const [voluntaryEnd, setVoluntaryEnd] = useState(false);
+  const [triedBoth, setTriedBoth] = useState<MindsetMode[]>(['forced-2y']);
+  const [shake, setShake] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
+  const [burstDir, setBurstDir] = useState<'gain' | 'loss'>('gain');
+
+  const step = STEPS[stepIdx];
+  const isLife = mode === 'life-sentence';
+
+  const switchMode = (next: MindsetMode) => {
+    sound.playClick();
+    setMode(next);
+    setStepIdx(0);
+    setPanicSold(false);
+    setVoluntaryEnd(false);
+    setTriedBoth((prev) => (prev.includes(next) ? prev : [...prev, next]));
+  };
+
+  const handleAdvance = () => {
+    const next = stepIdx + 1;
+    if (next >= STEPS.length) return;
+    setStepIdx(next);
+
+    if (STEPS[next].weather === 'storm') {
+      sound.playStorm();
+      if (!isLife) {
+        setShake(true);
+        window.setTimeout(() => setShake(false), 420);
+      }
+      setBurstDir('loss');
+      setBurstKey((k) => k + 1);
+    } else if (STEPS[next].weather === 'recover') {
+      if (!panicSold) {
+        sound.playCoinCascade(4);
+        setBurstDir('gain');
+        setBurstKey((k) => k + 1);
+      } else {
+        sound.playClick();
+      }
+    }
+  };
+
+  const handlePanicSell = () => {
+    sound.playStamp('bad');
+    setPanicSold(true);
+    setShake(true);
+    window.setTimeout(() => setShake(false), 420);
+    setBurstDir('loss');
+    setBurstKey((k) => k + 1);
+  };
+
+  const handleVoluntaryEnd = () => {
+    sound.playStamp('good');
+    setVoluntaryEnd(true);
+    setBurstDir('gain');
+    setBurstKey((k) => k + 1);
+  };
+
+  // Brain thought bubble text — the heart of this act!
+  const brainThought = (() => {
+    if (panicSold) {
+      return '“受不了了！趁还没亏光赶紧卖掉，以后再也不碰了……”';
+    }
+    if (stepIdx === 0) {
+      return isLife
+        ? '“这笔钱就算放一辈子也不影响生活，判它无期徒刑！安心研究未来。”'
+        : '“这笔钱最多只能放 2 年，千万别跌啊，每天得盯紧盘面……”';
+    }
+    if (stepIdx === 1) {
+      return isLife
+        ? '“跌 35% 了？生活质量完全不受影响。正好冷静看看好公司是不是打折了。”'
+        : '“天塌了！！再过 14 个月就要用钱，涨不回来怎么办？！心率飙升！”';
+    }
+    if (voluntaryEnd) {
+      return '“我可以放一辈子，但今天我主动选择结束它的刑期——全程心平气和！”';
+    }
+    return isLife
+      ? '“涨回来了！因为没有期限绑架，这两年我的大脑一直在从容思考未来。”'
+      : '“呼……勉强熬到第 2 年到期取出来了，但这 2 年每天都在焦虑侥幸里度过。”';
+  })();
+
+  const lifeQuality = isLife ? 98 : stepIdx === 1 || panicSold ? 34 : 68;
+
+  const charMood: CharMood = (() => {
+    if (panicSold) return 'panic';
+    if (stepIdx === 1) return isLife ? 'shield' : 'panic';
+    if (stepIdx === 2) return isLife ? 'happy' : 'sweat';
+    return 'idle';
+  })();
+
+  return (
+    <div>
+      {/* Mode Switcher: Forced 2 years vs Life Sentence */}
+      <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+        <button
+          type="button"
+          className="btn btn-sm"
+          style={{
+            background: !isLife ? 'var(--red-soft)' : undefined,
+            borderColor: !isLife ? 'var(--red)' : undefined,
+          }}
+          onClick={() => switchMode('forced-2y')}
+        >
+          ⏰ 只能放 2 年（很想要却不能够）
+        </button>
+        <button
+          type="button"
+          className="btn btn-sm"
+          style={{
+            background: isLife ? 'var(--green-soft)' : undefined,
+            borderColor: isLife ? 'var(--green)' : undefined,
+          }}
+          onClick={() => switchMode('life-sentence')}
+        >
+          🍵 判“无期徒刑”（可以却不一定要）
+        </button>
+      </div>
+
+      <div
+        className={`stage-canvas ${step.weather === 'storm' ? 'weather-storm' : 'weather-sunny'} ${
+          shake ? 'shake' : ''
+        }`}
+      >
+        <CoinBurst burstKey={burstKey} direction={burstDir} count={6} />
+
+        {/* Step header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+          <span
+            style={{
+              fontSize: 13,
+              fontWeight: 900,
+              padding: '3px 10px',
+              background: step.weather === 'storm' ? 'var(--red-soft)' : 'var(--paper)',
+              color: step.weather === 'storm' ? 'var(--red)' : 'var(--ink)',
+              border: `1.5px solid ${step.weather === 'storm' ? 'var(--red)' : 'var(--ink-border)'}`,
+              borderRadius: 999,
+            }}
+          >
+            {step.label}
+          </span>
+          <span
+            style={{
+              fontSize: 15,
+              fontWeight: 900,
+              color: panicSold || step.price < 1 ? 'var(--red)' : 'var(--green)',
+            }}
+          >
+            {panicSold
+              ? '已割肉锁定：-35%'
+              : `账面净值：${step.price === 1 ? '100%（初始）' : step.price < 1 ? '65%（-35%）' : '135%（+35%）'}`}
+          </span>
+        </div>
+
+        {/* Character + Brain Thought Bubble */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 10,
+            padding: '8px 0 12px',
+          }}
+        >
+          <div className="speech-bubble" style={{ maxWidth: 520, textAlign: 'center', fontSize: 14 }}>
+            <span style={{ fontSize: 12, color: isLife ? 'var(--green)' : 'var(--red)', display: 'block', marginBottom: 2 }}>
+              🧠 此时你的大脑状态：{isLife ? '长期从容思考模式' : '短视焦虑/恐慌模式'}
+            </span>
+            {brainThought}
+          </div>
+
+          <Character id={isLife ? 'turtle' : 'spark'} mood={charMood} size={106} />
+
+          {panicSold && <span className="stamp-badge stamp-red">😱 扛不住了 · 割在地板上</span>}
+          {voluntaryEnd && <span className="stamp-badge stamp-green">✋ 主动结束刑期 · 从容离场</span>}
+        </div>
+
+        {/* Life quality meter */}
+        <div style={{ maxWidth: 440, margin: '0 auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 800, marginBottom: 4 }}>
+            <span>生活质量条：{isLife ? '几乎不受影响（少了这笔钱照样好好生活）' : '被行情绑架，吃睡不宁'}</span>
+            <span>{lifeQuality}%</span>
+          </div>
+          <div style={{ width: '100%', height: 11, background: 'var(--paper-tint)', border: '2px solid var(--ink-border)', borderRadius: 999, overflow: 'hidden' }}>
+            <div
+              style={{
+                width: `${lifeQuality}%`,
+                height: '100%',
+                background: lifeQuality >= 80 ? 'var(--green)' : lifeQuality >= 50 ? 'var(--amber)' : 'var(--red)',
+                transition: 'width 0.3s ease, background 0.3s ease',
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Narrative + Actions */}
+      <div className="narrative-deck">
+        <p className="subtitle-text">
+          {stepIdx === 2 && !panicSold ? (
+            <>
+              <strong>同样是在第 2 年结束：</strong>「可以放一辈子、但我主动选第 2 年卖」与「被迫只能放 2 年」，
+              <br />
+              结果数字就算一样，<strong>你的大脑工作方式和思考质量却有天壤之别！</strong>
+            </>
+          ) : panicSold ? (
+            <>
+              <strong>大多数人亏钱，不是因为钱太少，而是因为时限太随意。</strong>
+              <br />
+              不能心平气和“判无期徒刑”的钱，很难扛过真正的市场波动。
+            </>
+          ) : (
+            <>
+              <strong>{step.marketText}</strong>
+              <br />
+              {stepIdx === 0
+                ? '拿出一笔少了也不影响生活的小额闲钱（比如几千元），看看两种心态走过同样的 2 年有什么不同：'
+                : '暴跌来了！你现在怎么选？'}
+            </>
+          )}
+        </p>
+
+        <div className="action-row">
+          {stepIdx === 0 && (
+            <button type="button" className="btn btn-primary" onClick={handleAdvance}>
+              ▶ 进入第 10 个月（暴跌测试）
+            </button>
+          )}
+
+          {stepIdx === 1 && !panicSold && (
+            <>
+              <button type="button" className="btn btn-green" onClick={handleAdvance}>
+                {isLife ? '☂️ 撑伞喝茶，拿住到第 2 年' : '😰 咬牙硬扛到第 2 年'}
+              </button>
+              <button type="button" className="btn btn-panic" onClick={handlePanicSell}>
+                🚨 暴跌 35%！扛不住了，我要卖出！
+              </button>
+            </>
+          )}
+
+          {panicSold && (
+            <button type="button" className="btn btn-green" onClick={() => switchMode('life-sentence')}>
+              🍵 切换「判无期徒刑」心态再走一遍！
+            </button>
+          )}
+
+          {stepIdx === 2 && !panicSold && (
+            <>
+              {isLife && !voluntaryEnd && (
+                <button type="button" className="btn" onClick={handleVoluntaryEnd}>
+                  ✋ 主动选择在第 2 年结束“刑期”
+                </button>
+              )}
+              {!isLife ? (
+                <button type="button" className="btn btn-green" onClick={() => switchMode('life-sentence')}>
+                  🍵 切换「判无期徒刑」对比大脑状态！
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    sound.playPageTurn();
+                    onNext();
+                  }}
+                >
+                  进入突破三：智慧成长 & 为什么别借钱投资 →
+                </button>
+              )}
+            </>
+          )}
+
+          {triedBoth.length >= 2 && stepIdx < 2 && (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                sound.playPageTurn();
+                onNext();
+              }}
+            >
+              直接去突破三 →
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
