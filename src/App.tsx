@@ -64,7 +64,7 @@ export function App() {
               <path d="M12 12C8 12 5 9.5 5 5.5C9 5.5 11.5 7.5 12 11" fill="var(--green-soft)" />
               <path d="M12 10C15.5 10 19 8 19 4C15.5 4 12.8 6 12 9.5" fill="var(--green-soft)" />
             </svg>
-            <span>钱 ≠ 资本</span>
+            <span>你到底有没有资本</span>
           </button>
           <span className="brand-tagline">可玩互动小剧场 · 约 5 分钟</span>
         </div>

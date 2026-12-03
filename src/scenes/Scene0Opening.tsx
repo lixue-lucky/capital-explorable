@@ -24,8 +24,8 @@ export function Scene0Opening({ onStart }: Scene0Props) {
       <div className="stage-canvas weather-sunny" style={{ textAlign: 'center', padding: '32px 18px 24px' }}>
         <CoinBurst burstKey={burstKey} count={5} />
 
-        <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(34px, 8vw, 52px)', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
-          钱 ≠ 资本
+        <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(30px, 7.5vw, 48px)', lineHeight: 1.18, letterSpacing: '-0.02em' }}>
+          你到底有没有资本
         </h1>
         <p style={{ margin: '0 auto 22px', maxWidth: 440, fontSize: 16, color: 'var(--ink-soft)', fontWeight: 600 }}>
           一堆砖头摆在空地上不叫房子，一堆钱躺在账户里也不叫资本

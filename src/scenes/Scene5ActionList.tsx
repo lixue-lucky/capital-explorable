@@ -85,7 +85,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     // Header
     ctx.fillStyle = '#D98218';
     ctx.font = 'bold 21px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(`钱 ≠ 资本 · 行动清单纪念卡   |   ${dateStr}`, cx + 44, cy + 66);
+    ctx.fillText(`你到底有没有资本 · 行动清单纪念卡   |   ${dateStr}`, cx + 44, cy + 66);
 
     ctx.fillStyle = '#2B2826';
     ctx.font = 'bold 40px "PingFang SC", "Microsoft YaHei", sans-serif';
@@ -178,10 +178,10 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     ctx.fillText('注：本卡片纯本地生成，仅作观念备忘，不构成任何具体投资建议。', cx + 44, footY + 78);
 
     const link = document.createElement('a');
-    link.download = `钱不等于资本-行动单-${dateStr}.png`;
+    link.download = `你到底有没有资本-行动单-${dateStr}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
-    setExportMsg(`已保存《钱不等于资本-行动单-${dateStr}.png》！`);
+    setExportMsg(`已保存《你到底有没有资本-行动单-${dateStr}.png》！`);
     window.setTimeout(() => setExportMsg(null), 4000);
   };
 
@@ -264,7 +264,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
         </div>
 
         <button type="button" className="btn btn-green" style={{ width: '100%' }} onClick={handleDownloadCard}>
-          🖼️ 保存我的《钱 ≠ 资本》行动清单卡（PNG）
+          🖼️ 保存我的《你到底有没有资本》行动清单卡（PNG）
         </button>
 
         {exportMsg && (
