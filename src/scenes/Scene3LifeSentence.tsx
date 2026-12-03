@@ -257,7 +257,7 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
             <>
               <strong>同样是在第 2 年结束：</strong>「可以放一辈子、但我主动选第 2 年卖」与「被迫只能放 2 年」，
               <br />
-              结果数字就算一样，<strong>你的大脑工作方式和思考质量却有天壤之别！</strong>
+              大脑工作方式天差地别——<strong>当然，前提是标的本身经得起时间检验</strong>（下一幕聊智慧）。
             </>
           ) : panicSold ? (
             <>

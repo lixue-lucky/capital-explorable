@@ -17,8 +17,14 @@ const CHAPTERS = [
 ];
 
 export function App() {
-  const [scene, setScene] = useState(0);
-  const [visited, setVisited] = useState<number[]>([0]);
+  const initialScene = (() => {
+    if (typeof window === 'undefined') return 0;
+    const raw = new URLSearchParams(window.location.search).get('scene');
+    const parsed = raw !== null ? Number(raw) : NaN;
+    return Number.isInteger(parsed) && parsed >= 0 && parsed < CHAPTERS.length ? parsed : 0;
+  })();
+  const [scene, setScene] = useState(initialScene);
+  const [visited, setVisited] = useState<number[]>([initialScene]);
   const [muted, setMuted] = useState(false);
 
   const goTo = (next: number) => {

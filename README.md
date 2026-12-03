@@ -8,6 +8,12 @@
 
 👉 **在线体验地址**：[https://lixue-lucky.github.io/capital-explorable/](https://lixue-lucky.github.io/capital-explorable/)（支持手机微信与电脑浏览器直接打开）
 
+### 界面预览
+
+| 开场 · 暖纸手绘小圆豆人家族 | 第 5 幕 · 4 位选手 10 年实战长跑 |
+| :---: | :---: |
+| [![开场预览](./docs/preview-opening.png)](https://lixue-lucky.github.io/capital-explorable/) | [![实战长跑预览](./docs/preview-race.png)](https://lixue-lucky.github.io/capital-explorable/?scene=4) |
+
 ---
 
 ## 为什么做这个项目？

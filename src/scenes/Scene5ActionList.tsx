@@ -208,11 +208,20 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     const dataUrl = canvas.toDataURL('image/png');
     setPreviewUrl(dataUrl);
 
-    const link = document.createElement('a');
-    link.download = `你到底有没有资本-行动单-${dateStr}.png`;
-    link.href = dataUrl;
-    link.click();
-    setExportMsg('高清卡片已生成！电脑端已自动下载，手机/微信可直接长按下方图片保存');
+    const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+    if (isWeChat) {
+      setExportMsg('高清卡片已生成！请直接长按下方图片保存到相册或转发给朋友 👇');
+    } else {
+      try {
+        const link = document.createElement('a');
+        link.download = `你到底有没有资本-行动单-${dateStr}.png`;
+        link.href = dataUrl;
+        link.click();
+      } catch {
+        // Fallback to inline preview image below
+      }
+      setExportMsg('高清卡片已生成！电脑端已自动下载，手机端也可直接长按下方图片保存 👇');
+    }
   };
 
   return (
