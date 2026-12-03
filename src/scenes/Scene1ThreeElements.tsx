@@ -17,7 +17,7 @@ const TIME_LEVELS = [
 
 const WISDOM_LEVELS = [
   { label: '凭感觉瞎买', ok: false, desc: '把钱交给不懂的人，再大的资金也会被亏掉。' },
-  { label: '实战复盘中', ok: true, desc: '知道自己在买什么、懂得分散与纪律——开始配得上站在资本之后！' },
+  { label: '实践中的心理建设', ok: true, desc: '知道自己在买什么、懂得分散与纪律——开始配得上站在资本之后！' },
 ];
 
 interface Scene1Props {
