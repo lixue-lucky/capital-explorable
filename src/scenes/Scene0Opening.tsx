@@ -82,7 +82,7 @@ export function Scene0Opening({ onStart }: Scene0Props) {
         <p className="subtitle-text">
           有钱，和有资本，其实是完全不同的两回事。
           <br />
-          花 5 分钟亲手玩完这几个小实验，<strong>看看普通人手里的钱，怎么真正变成资本。</strong>
+          花 5 分钟玩完这几个小实验，<strong>看看普通人的钱，如何真正变成资本。</strong>
         </p>
         <div className="action-row">
           <button

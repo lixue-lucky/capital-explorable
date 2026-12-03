@@ -218,11 +218,12 @@ body {
 
 .subtitle-text {
   margin: 0 auto 14px;
-  max-width: 650px;
+  max-width: 680px;
   font-size: clamp(16px, 3.6vw, 19px);
   font-weight: 600;
   line-height: 1.65;
   color: var(--ink);
+  text-wrap: balance;
 }
 
 .subtitle-text strong {
@@ -372,18 +373,28 @@ body {
   background: transparent;
   font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
-  color: var(--ink-soft);
+  font-weight: 600;
+  color: rgba(100, 93, 86, 0.72);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
+.dot-btn:hover {
+  color: var(--ink);
+}
+
 .dot-circle {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  border: 2px solid var(--ink-border);
-  background: var(--stage-bg);
+  border: 1.8px solid rgba(100, 93, 86, 0.42);
+  background: transparent;
+  transition: all 0.15s ease;
+}
+
+.dot-btn.is-done {
+  color: var(--ink-soft);
+  font-weight: 700;
 }
 
 .dot-btn.is-done .dot-circle {
@@ -395,11 +406,12 @@ body {
   background: var(--amber-soft);
   border-color: var(--amber);
   color: var(--ink);
+  font-weight: 800;
 }
 
 .dot-btn.is-active .dot-circle {
   background: var(--amber);
-  border-color: var(--ink-border);
+  border-color: var(--amber);
   transform: scale(1.15);
 }
 

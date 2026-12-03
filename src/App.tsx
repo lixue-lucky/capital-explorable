@@ -18,13 +18,13 @@ const CHAPTERS = [
 
 export function App() {
   const [scene, setScene] = useState(0);
-  const [maxReached, setMaxReached] = useState(0);
+  const [visited, setVisited] = useState<number[]>([0]);
   const [muted, setMuted] = useState(false);
 
   const goTo = (next: number) => {
     const clamped = Math.max(0, Math.min(CHAPTERS.length - 1, next));
     setScene(clamped);
-    setMaxReached((prev) => Math.max(prev, clamped));
+    setVisited((prev) => (prev.includes(clamped) ? prev : [...prev, clamped]));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -121,7 +121,7 @@ export function App() {
             <button
               key={ch.label}
               type="button"
-              className={`dot-btn ${scene === idx ? 'is-active' : ''} ${idx < maxReached && idx !== scene ? 'is-done' : ''}`}
+              className={`dot-btn ${scene === idx ? 'is-active' : visited.includes(idx) ? 'is-done' : ''}`}
               onClick={() => {
                 sound.playPageTurn();
                 goTo(idx);
