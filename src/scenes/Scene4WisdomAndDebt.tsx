@@ -312,10 +312,10 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
               <Character id="muscle" mood={strikes >= 3 ? 'busted' : strikes >= 1 ? 'panic' : 'idle'} size={94} />
               <div style={{ textAlign: 'left', maxWidth: 340 }}>
                 <div style={{ fontSize: 16, fontWeight: 900, marginBottom: 4 }}>
-                  用“有效资本三要素”给「借钱投资」做个体检：
+                  用“有效资本三要素”拷问「借钱投资」：
                 </div>
                 <div style={{ fontSize: 13, color: 'var(--ink-soft)' }}>
-                  点下面按钮，一刀一刀检验它到底符不符合资本的条件！
+                  点下面锤子，一锤一锤砸开这三把锁，看看它能过几关！
                 </div>
                 {strikes === 3 && (
                   <div style={{ marginTop: 8 }}>
@@ -343,7 +343,7 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                       <strong style={{ fontSize: 14, color: shown ? 'var(--red)' : 'var(--ink-soft)' }}>
                         {shown ? '❌ ' : '🔒 '}
-                        {item.num} · {item.label}：{shown ? item.verdict : '点击下方体检揭晓'}
+                        {item.num} · {item.label}：{shown ? item.verdict : '待砸开揭晓'}
                       </strong>
                     </div>
                     {shown && <div style={{ fontSize: 12, color: 'var(--ink)', marginTop: 3 }}>{item.detail}</div>}
@@ -363,10 +363,29 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
               <br />
               当你用一笔“无期徒刑”的小钱真正起步，你就已经站在长期思考的起跑线上了。
             </>
+          ) : strikes === 0 ? (
+            <>
+              <strong>借来的钱，能过有效资本的几道关？</strong>
+              <br />
+              点下面锤子，一锤一锤砸开这三把锁看看！
+            </>
+          ) : strikes === 1 ? (
+            <>
+              <strong>第一关直接暴雷！</strong>金额干脆是负数。
+              <br />
+              别停，接着砸开第二把锁！
+            </>
+          ) : strikes === 2 ? (
+            <>
+              <strong>连爆两关！</strong>有还款日的钱，绝不可能“无期徒刑”。
+              <br />
+              还剩最后一把锁，砸开看最终结局！
+            </>
           ) : (
             <>
               <strong>顺手秒懂为什么“借钱投资”胜算渺茫：</strong>
-              金额是负数、时限不够长、思考没就位——有效资本的三条红线，它一次性踩爆了三条！
+              <br />
+              金额是负数、时限必不够、思考未就位——三条红线一次性全踩爆！
             </>
           )}
         </p>
@@ -408,7 +427,7 @@ export function Scene4WisdomAndDebt({ onNext }: Scene4Props) {
             <>
               {strikes < 3 ? (
                 <button type="button" className="btn btn-red" onClick={revealNextStrike}>
-                  🔨 检验第 {strikes + 1} 条要素（{strikes}/3）
+                  🔨 砸开第 {strikes + 1} 把锁（{strikes}/3）
                 </button>
               ) : (
                 <button
