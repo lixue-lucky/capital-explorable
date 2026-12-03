@@ -13,7 +13,7 @@ interface StepInfo {
 }
 
 const STEPS: StepInfo[] = [
-  { label: '第 1 个月 · 起步', price: 1.0, weather: 'sunny', marketText: '你把一笔闲钱投入市场，一切风平浪静。' },
+  { label: '第 1 个月 · 起步', price: 1.0, weather: 'sunny', marketText: '你把一笔钱投入市场，起初一切风平浪静。' },
   { label: '第 10 个月 · 暴跌 -35%', price: 0.65, weather: 'storm', marketText: '市场突遇大跌！账面缩水 35%，群里都在喊“快跑”！' },
   { label: '第 24 个月 · 反弹 +35%', price: 1.35, weather: 'recover', marketText: '两年过去，市场走出低谷，账面比最初涨了 +35%！' },
 ];
@@ -35,13 +35,20 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
   const step = STEPS[stepIdx];
   const isLife = mode === 'life-sentence';
 
+  /** Preserve current month when toggling modes so users can A/B compare at the exact same crash moment! */
   const switchMode = (next: MindsetMode) => {
     sound.playClick();
     setMode(next);
-    setStepIdx(0);
     setPanicSold(false);
     setVoluntaryEnd(false);
     setTriedBoth((prev) => (prev.includes(next) ? prev : [...prev, next]));
+  };
+
+  const handleReset = () => {
+    sound.playClick();
+    setStepIdx(0);
+    setPanicSold(false);
+    setVoluntaryEnd(false);
   };
 
   const handleAdvance = () => {
@@ -84,7 +91,14 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
     setBurstKey((k) => k + 1);
   };
 
-  // Brain thought bubble text — the heart of this act!
+  const brainModeLabel = (() => {
+    if (panicSold) return '崩溃割肉模式';
+    if (isLife) return '长期从容思考模式';
+    if (stepIdx === 0) return '隐隐不安 · 盯盘模式';
+    if (stepIdx === 1) return '短视恐慌模式';
+    return '劫后余生 · 侥幸模式';
+  })();
+
   const brainThought = (() => {
     if (panicSold) {
       return '“受不了了！趁还没亏光赶紧卖掉，以后再也不碰了……”';
@@ -92,7 +106,7 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
     if (stepIdx === 0) {
       return isLife
         ? '“这笔钱就算放一辈子也不影响生活，判它无期徒刑！安心研究未来。”'
-        : '“这笔钱最多只能放 2 年，千万别跌啊，每天得盯紧盘面……”';
+        : '“这笔钱 2 年后就得拿出来用，千万别跌啊，每天都得瞄两眼行情……”';
     }
     if (stepIdx === 1) {
       return isLife
@@ -107,18 +121,26 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
       : '“呼……勉强熬到第 2 年到期取出来了，但这 2 年每天都在焦虑侥幸里度过。”';
   })();
 
-  const lifeQuality = isLife ? 98 : stepIdx === 1 || panicSold ? 34 : 68;
+  const lifeQuality = isLife ? 98 : panicSold || stepIdx === 1 ? 34 : stepIdx === 0 ? 85 : 70;
+
+  const lifeLabel = isLife
+    ? '几乎不受影响（少了这笔钱照样好好生活）'
+    : lifeQuality <= 40
+      ? '被暴跌绑架，吃睡不宁'
+      : lifeQuality >= 80
+        ? '表面平静，心里暗暗挂着倒计时'
+        : '一路提心吊胆，总算熬到到期';
 
   const charMood: CharMood = (() => {
     if (panicSold) return 'panic';
+    if (stepIdx === 0) return isLife ? 'idle' : 'sweat';
     if (stepIdx === 1) return isLife ? 'shield' : 'panic';
-    if (stepIdx === 2) return isLife ? 'happy' : 'sweat';
-    return 'idle';
+    return isLife ? 'happy' : 'sweat';
   })();
 
   return (
     <div>
-      {/* Mode Switcher: Forced 2 years vs Life Sentence */}
+      {/* Mode Switcher: keeps current month for instant A/B comparison */}
       <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
         <button
           type="button"
@@ -190,8 +212,15 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
           }}
         >
           <div className="speech-bubble" style={{ maxWidth: 520, textAlign: 'center', fontSize: 14 }}>
-            <span style={{ fontSize: 12, color: isLife ? 'var(--green)' : 'var(--red)', display: 'block', marginBottom: 2 }}>
-              🧠 此时你的大脑状态：{isLife ? '长期从容思考模式' : '短视焦虑/恐慌模式'}
+            <span
+              style={{
+                fontSize: 12,
+                color: isLife ? 'var(--green)' : stepIdx === 0 ? 'var(--amber)' : 'var(--red)',
+                display: 'block',
+                marginBottom: 2,
+              }}
+            >
+              🧠 此时你的大脑状态：{brainModeLabel}
             </span>
             {brainThought}
           </div>
@@ -205,7 +234,7 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
         {/* Life quality meter */}
         <div style={{ maxWidth: 440, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 800, marginBottom: 4 }}>
-            <span>生活质量条：{isLife ? '几乎不受影响（少了这笔钱照样好好生活）' : '被行情绑架，吃睡不宁'}</span>
+            <span>生活质量条：{lifeLabel}</span>
             <span>{lifeQuality}%</span>
           </div>
           <div style={{ width: '100%', height: 11, background: 'var(--paper-tint)', border: '2px solid var(--ink-border)', borderRadius: 999, overflow: 'hidden' }}>
@@ -234,15 +263,19 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
             <>
               <strong>大多数人亏钱，不是因为钱太少，而是因为时限太随意。</strong>
               <br />
-              不能心平气和“判无期徒刑”的钱，很难扛过真正的市场波动。
+              点上面切换「🍵 判“无期徒刑”」，看看同一场暴跌下的天壤之别！
+            </>
+          ) : stepIdx === 1 ? (
+            <>
+              <strong>{step.marketText}</strong>
+              <br />
+              试试直接点顶部切换两种心态对比反差，再做出你的选择：
             </>
           ) : (
             <>
               <strong>{step.marketText}</strong>
               <br />
-              {stepIdx === 0
-                ? '拿出一笔少了也不影响生活的小额闲钱（比如几千元），看看两种心态走过同样的 2 年有什么不同：'
-                : '暴跌来了！你现在怎么选？'}
+              同样是一笔钱，看看「限期 2 年」和「判无期徒刑」两种心态，走过同样的 2 年有什么不同：
             </>
           )}
         </p>
@@ -267,7 +300,7 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
 
           {panicSold && (
             <button type="button" className="btn btn-green" onClick={() => switchMode('life-sentence')}>
-              🍵 切换「判无期徒刑」心态再走一遍！
+              🍵 同一暴跌瞬间，切「判无期徒刑」看看！
             </button>
           )}
 
@@ -294,6 +327,9 @@ export function Scene3LifeSentence({ onNext }: Scene3Props) {
                   进入突破三：智慧成长 & 为什么别借钱投资 →
                 </button>
               )}
+              <button type="button" className="btn btn-sm" onClick={handleReset}>
+                🔄 重走一遍
+              </button>
             </>
           )}
 
