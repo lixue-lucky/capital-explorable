@@ -289,7 +289,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
     ctx.fillStyle = '#645D56';
     ctx.font = '15px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText(
-      '交互科普剧场 · 微信公众号：李雪的成长笔记   |   仅作个人观念备忘，不构成投资建议',
+      '可玩交互实验 · 微信公众号：李雪的成长笔记   |   仅作个人观念备忘，不构成投资建议',
       cx + 44,
       footY + 78,
       cw - 88

@@ -72,7 +72,7 @@ export function App() {
             </svg>
             <span>你到底有没有资本</span>
           </button>
-          <span className="brand-tagline">可玩互动小剧场 · 约 5 分钟</span>
+          <span className="brand-tagline">可玩交互实验 · 约 5 分钟</span>
         </div>
 
         <div className="hud-right">
@@ -158,7 +158,7 @@ export function App() {
           · 李笑来《你到底有没有资本》
         </div>
         <div style={{ marginTop: 3, opacity: 0.85 }}>
-          免责声明：本互动剧场仅用于观念与数学机制科普演示，不构成任何具体投资建议。
+          免责声明：本交互实验仅用于观念与数学机制科普演示，不构成任何具体投资建议。
         </div>
       </footer>
     </div>
