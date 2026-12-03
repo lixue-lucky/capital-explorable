@@ -139,17 +139,22 @@ export function App() {
         </span>
       </nav>
 
-      {/* Subtle global inspiration credit line */}
+      {/* Subtle global inspiration credit + disclaimer */}
       <footer className="credit-line">
-        灵感致敬{' '}
-        <a href="https://explorabl.es/" target="_blank" rel="noreferrer">
-          Explorable Explanations
-        </a>{' '}
-        ·{' '}
-        <a href="https://github.com/ncase" target="_blank" rel="noreferrer">
-          Nicky Case
-        </a>{' '}
-        · 李笑来《你到底有没有资本》
+        <div>
+          灵感致敬{' '}
+          <a href="https://explorabl.es/" target="_blank" rel="noreferrer">
+            Explorable Explanations
+          </a>{' '}
+          ·{' '}
+          <a href="https://github.com/ncase" target="_blank" rel="noreferrer">
+            Nicky Case
+          </a>{' '}
+          · 李笑来《你到底有没有资本》
+        </div>
+        <div style={{ marginTop: 3, opacity: 0.85 }}>
+          免责声明：本互动剧场仅用于观念与数学机制科普演示，不构成任何具体投资建议。
+        </div>
       </footer>
     </div>
   );

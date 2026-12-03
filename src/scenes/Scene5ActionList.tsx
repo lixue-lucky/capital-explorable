@@ -280,7 +280,7 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
           <strong>“关于资本的思考，一旦开始就不应该停止。”</strong>
         </p>
 
-        <div className="action-row" style={{ marginBottom: 12 }}>
+        <div className="action-row">
           <button
             type="button"
             className="btn btn-sm"
@@ -291,19 +291,6 @@ export function Scene5ActionList({ onRestart }: Scene5Props) {
           >
             ↺ 重新开始玩一遍
           </button>
-        </div>
-
-        <div style={{ fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.8 }}>
-          <div>
-            作者：
-            <a href="https://github.com/lixue-lucky" target="_blank" rel="noreferrer" style={{ color: 'var(--blue)', fontWeight: 700 }}>
-              GitHub @lixue-lucky
-            </a>{' '}
-            · 微信公众号：<strong>李雪的成长笔记</strong>
-          </div>
-          <div style={{ opacity: 0.8 }}>
-            免责声明：本互动剧场仅用于观念与数学机制科普演示，不构成任何具体投资建议。
-          </div>
         </div>
       </div>
     </div>
