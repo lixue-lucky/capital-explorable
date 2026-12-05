@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Character, CHARACTER_META, type CharId } from '../components/Characters.tsx';
+import { Character, CHARACTER_META } from '../components/Characters.tsx';
 import { CoinBurst } from '../components/CoinBurst.tsx';
 import { CornerstoneBar } from '../components/CornerstoneBar.tsx';
 import {
@@ -7,7 +7,6 @@ import {
   DEBT_THREE_STRIKES,
   RACE_KEYFRAMES,
   TEN_YEAR_SERIES,
-  type CharActorId,
 } from '../engine/capitalModel.ts';
 import { useSession } from '../state/sessionStore.tsx';
 import { sound } from '../utils/sound.ts';
@@ -15,13 +14,6 @@ import { sound } from '../utils/sound.ts';
 interface Act3Props {
   onNext: () => void;
 }
-
-const LINE_COLORS: Record<CharActorId, string> = {
-  turtle: '#2E8B57',
-  fox: '#D98218',
-  spark: '#D6453A',
-  muscle: '#3B6FA0',
-};
 
 export function Act3NoDebtAndRace({ onNext }: Act3Props) {
   const { unlockStone } = useSession();
@@ -76,6 +68,8 @@ export function Act3NoDebtAndRace({ onNext }: Act3Props) {
     setMonth(nextKf);
     if (nextKf === 18 || nextKf === 56) {
       sound.playThud(1.0);
+      setShake(true);
+      window.setTimeout(() => setShake(false), 360);
     } else if (nextKf === 120) {
       sound.playChord([523.25, 659.25, 783.99, 1046.5], 55);
       setBurstKey((k) => k + 1);
@@ -107,23 +101,18 @@ export function Act3NoDebtAndRace({ onNext }: Act3Props) {
 
   const currentSnapshot = raceFrames[month];
   const isStormMonth = TEN_YEAR_SERIES[month] <= 0.82;
+  const maxScale = 250_000;
 
-  const chartW = 560;
-  const chartH = 136;
-  const padX = 14;
-  const maxVal = 240_000;
-  const xAt = (m: number) => Number((padX + (m / 120) * (chartW - padX * 2)).toFixed(1));
-  const yAt = (val: number) =>
-    Number((chartH - (Math.max(0, Math.min(maxVal, val)) / maxVal) * (chartH - 20) - 8).toFixed(1));
-
-  const buildPolyline = (actorId: CharActorId, endM: number) => {
-    const pts: string[] = [];
-    for (let m = 0; m <= endM; m++) {
-      const snap = raceFrames[m].find((r) => r.id === actorId)!;
-      pts.push(`${xAt(m)},${yAt(snap.equity)}`);
-    }
-    return pts.join(' ');
-  };
+  const weatherBadge =
+    month === 18
+      ? '⛈️ 第 1.5 年：市场突遇 -32% 大跌！'
+      : month === 56
+        ? '🌧️ 第 4.7 年：市场二次深蹲回调！'
+        : month === 120
+          ? '🏁 10 年长跑终点揭晓'
+          : isStormMonth
+            ? '⛈️ 暴风雨回撤中'
+            : null;
 
   return (
     <div>
@@ -163,148 +152,100 @@ export function Act3NoDebtAndRace({ onNext }: Act3Props) {
 
       {subTab === 'race' ? (
         <>
-          <div className={`stage-canvas ${isStormMonth ? 'weather-storm' : month === 120 ? 'weather-sunny' : ''}`}>
+          <div
+            className={`stage-canvas ${isStormMonth ? 'weather-storm' : month === 120 ? 'weather-sunny' : ''} ${
+              shake ? 'shake' : ''
+            }`}
+          >
             <CoinBurst burstKey={burstKey} count={8} />
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, fontSize: 12, fontWeight: 800 }}>
-              <span style={{ color: 'var(--ink-soft)' }}>各拿 ¥10 万进入同一片市场</span>
-              <span className="tabular-nums">⏱ 第 {(month / 12).toFixed(1)} 年 / 10 年</span>
-            </div>
 
             <div
               style={{
-                background: 'var(--paper)',
-                border: '1.8px solid var(--ink-border)',
-                borderRadius: 12,
-                padding: '8px 10px 6px',
-                marginBottom: 8,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 6,
+                marginBottom: 6,
+                fontSize: 12,
+                fontWeight: 800,
               }}
             >
-              <svg viewBox={`0 0 ${chartW} ${chartH}`} style={{ width: '100%', height: 'auto', maxHeight: 152, display: 'block' }}>
-                {/* Initial ¥100k baseline */}
-                <line
-                  x1={padX}
-                  y1={yAt(100_000)}
-                  x2={chartW - padX}
-                  y2={yAt(100_000)}
-                  stroke="rgba(43,40,38,0.22)"
-                  strokeWidth="1.2"
-                  strokeDasharray="4 4"
-                />
-                <text
-                  x={chartW - padX - 2}
-                  y={yAt(100_000) - 6}
-                  fontSize="10"
-                  fontWeight="700"
-                  textAnchor="end"
-                  fill="#645D56"
-                >
-                  ¥10万起跑线
-                </text>
-
-                {/* Month 18 crash vertical marker once passed */}
-                {month >= 18 && (
-                  <g>
-                    <line
-                      x1={xAt(18)}
-                      y1={8}
-                      x2={xAt(18)}
-                      y2={chartH - 6}
-                      stroke="rgba(214,69,58,0.28)"
-                      strokeWidth="1.2"
-                      strokeDasharray="3 3"
-                    />
-                    <text x={xAt(18) + 4} y={18} fontSize="9.5" fontWeight="800" fill="#D6453A">
-                      第18月 -32%大跌
-                    </text>
-                  </g>
-                )}
-
-                {(['muscle', 'spark', 'fox', 'turtle'] as CharActorId[]).map((id) => {
-                  const snap = currentSnapshot.find((r) => r.id === id)!;
-                  const activeEnd = snap.exitMonth !== null ? Math.min(month, snap.exitMonth) : month;
-                  return (
-                    <g key={id}>
-                      {/* Flat dashed frozen line after premature exit so missed-gain gap is unmistakable */}
-                      {snap.exitMonth !== null && month > snap.exitMonth && (
-                        <line
-                          x1={xAt(snap.exitMonth)}
-                          y1={yAt(snap.equity)}
-                          x2={xAt(month)}
-                          y2={yAt(snap.equity)}
-                          stroke={LINE_COLORS[id]}
-                          strokeWidth="1.6"
-                          strokeDasharray="5 4"
-                          opacity="0.48"
-                        />
-                      )}
-                      <polyline
-                        fill="none"
-                        stroke={LINE_COLORS[id]}
-                        strokeWidth={id === 'turtle' ? 3.4 : 2.3}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        opacity={snap.out ? 0.72 : 1}
-                        points={buildPolyline(id, activeEnd)}
-                      />
-                      <circle
-                        cx={xAt(activeEnd)}
-                        cy={yAt(snap.equity)}
-                        r={id === 'turtle' ? 5 : 4}
-                        fill={LINE_COLORS[id]}
-                        stroke="#2B2826"
-                        strokeWidth="1.4"
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
+              <span style={{ color: weatherBadge && isStormMonth ? 'var(--red)' : 'var(--ink-soft)' }}>
+                {weatherBadge ?? '4 位选手各拿 ¥10 万进入同一片市场'}
+              </span>
+              <span className="tabular-nums">⏱ 第 {(month / 12).toFixed(1)} 年 / 10 年</span>
             </div>
 
-            <div className="choice-grid-2" style={{ gap: 6 }}>
-              {currentSnapshot.map((snap) => {
-                const meta = CHARACTER_META[snap.id as Exclude<CharId, 'hero'>];
-                const isWinner = month === 120 && snap.id === 'turtle';
-                return (
-                  <div
-                    key={snap.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '5px 7px',
-                      background: isWinner ? 'var(--green-soft)' : 'var(--paper)',
-                      border: `1.5px solid ${isWinner ? 'var(--green)' : 'rgba(43,40,38,0.22)'}`,
-                      borderRadius: 10,
-                    }}
-                  >
-                    <Character id={snap.id} mood={snap.mood} size={36} />
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ fontSize: 11.5, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {isWinner ? '👑 ' : ''}
-                        {meta.name}
-                      </div>
-                      <div
-                        className="tabular-nums"
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 900,
-                          color: snap.equity >= 100_000 ? 'var(--green)' : 'var(--red)',
-                        }}
-                      >
-                        ¥{(snap.equity / 10_000).toFixed(1)} 万
-                      </div>
-                      <div style={{ fontSize: 10.5, color: 'var(--ink-soft)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {snap.status}
-                      </div>
+            {/* Baseline ¥100k start-line label aligned with dashed divider */}
+            <div className="racer-lane" style={{ padding: '0 8px 4px', borderBottom: 'none' }}>
+              <div />
+              <div style={{ position: 'relative', height: 18 }}>
+                <span
+                  style={{
+                    position: 'absolute',
+                    left: `${(100_000 / maxScale) * 100}%`,
+                    transform: 'translateX(-50%)',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: 'var(--ink-soft)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  ▼ ¥10万起跑线
+                </span>
+              </div>
+              <div />
+            </div>
+
+            {/* Intuitive 4-lane bean-person horizontal race tracks */}
+            {currentSnapshot.map((racer) => {
+              const meta = CHARACTER_META[racer.id];
+              const pctPos = Math.max(7, Math.min(93, (racer.equity / maxScale) * 100));
+              const isWinner = month === 120 && racer.id === 'turtle';
+              return (
+                <div className="racer-lane" key={racer.id}>
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 900, color: meta.color }}>
+                      {isWinner ? '👑 ' : ''}
+                      {meta.name}
+                    </div>
+                    <div style={{ fontSize: 11, color: 'var(--ink-soft)' }}>{racer.status}</div>
+                  </div>
+
+                  <div className="racer-track">
+                    <div className="racer-bar" style={{ width: `${pctPos}%`, backgroundColor: meta.color }} />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        bottom: 0,
+                        left: `${(100_000 / maxScale) * 100}%`,
+                        borderLeft: '1.5px dashed rgba(43,40,38,0.22)',
+                      }}
+                    />
+                    <div className="racer-avatar-pos" style={{ left: `${pctPos}%` }}>
+                      <Character id={racer.id} mood={racer.mood} size={44} />
                     </div>
                   </div>
-                );
-              })}
-            </div>
 
-            <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--ink-soft)', textAlign: 'center' }}>
-              * 水平虚线代表半路被迫离场后原地定格；长期持有同样要选靠谱好资产，烂公司死扛一样会缩水。
+                  <div
+                    className="tabular-nums"
+                    style={{
+                      textAlign: 'right',
+                      fontSize: 14,
+                      fontWeight: 900,
+                      color: racer.equity >= 100_000 ? 'var(--green)' : 'var(--red)',
+                    }}
+                  >
+                    ¥{(racer.equity / 10_000).toFixed(1)}万
+                  </div>
+                </div>
+              );
+            })}
+
+            <div style={{ marginTop: 10, fontSize: 12, color: 'var(--ink-soft)', textAlign: 'center' }}>
+              * 像十月怀胎一样，实战智慧无法凭空跨越——同时记住，长期持有也要选靠谱分散的好资产，烂公司死扛一样会缩水。
             </div>
           </div>
 
