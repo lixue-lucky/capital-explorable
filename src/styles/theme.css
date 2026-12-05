@@ -503,6 +503,7 @@ input[type='range'] {
   border-radius: 999px;
   outline: none;
   cursor: pointer;
+  touch-action: pan-y;
 }
 
 input[type='range']::-webkit-slider-thumb {
@@ -711,4 +712,139 @@ input[type='range']::-webkit-slider-thumb {
   80% {
     transform: translateX(4px);
   }
+}
+
+
+/* ==================== v3.0 Cohesive Flow Extensions ==================== */
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Progressive 3-Cornerstone Bar above stage */
+.cornerstone-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.stone-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  background: rgba(242, 234, 217, 0.7);
+  border: 1.5px dashed rgba(43, 40, 38, 0.28);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.25s ease;
+}
+
+.stone-pill.is-lit {
+  color: var(--green);
+  background: var(--green-soft);
+  border: 1.8px solid var(--green);
+  box-shadow: 1.5px 1.5px 0 var(--ink-border);
+}
+
+/* Memory Call-back Banner */
+.callback-banner {
+  background: var(--amber-soft);
+  border: 1.5px solid rgba(217, 130, 24, 0.55);
+  border-radius: 12px;
+  padding: 7px 11px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.45;
+  text-align: left;
+}
+
+.callback-banner.is-green {
+  background: var(--green-soft);
+  border-color: rgba(46, 139, 87, 0.55);
+}
+
+/* Tactile Option Cards (Intuition Quiz & Comparisons) */
+.choice-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 10px;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink-border);
+  border-radius: 14px;
+  box-shadow: 2.5px 2.5px 0 var(--ink-border);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+}
+
+.choice-card:hover {
+  background: var(--paper-tint);
+}
+
+.choice-card:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0 var(--ink-border);
+}
+
+.choice-card.is-selected {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+}
+
+/* Mobile-friendly Segmented Pills (Zero horizontal overflow on 375px) */
+.seg-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.seg-pill {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--stage-bg);
+  border: 1.8px solid rgba(43, 40, 38, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.seg-pill.is-ok {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: #1c5f3a;
+  box-shadow: 2px 2px 0 var(--ink-border);
+}
+
+.seg-pill.is-bad {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: #a32c22;
+  box-shadow: 2px 2px 0 var(--ink-border);
 }

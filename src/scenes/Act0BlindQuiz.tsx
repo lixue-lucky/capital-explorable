@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Character, CHARACTER_META, type CharId } from '../components/Characters';
-import { CoinBurst } from '../components/CoinBurst';
-import { sound } from '../utils/sound';
+import { Character, CHARACTER_META, type CharId } from '../components/Characters.tsx';
+import { CoinBurst } from '../components/CoinBurst.tsx';
+import { sound } from '../utils/sound.ts';
 
 const CAST: Array<Exclude<CharId, 'hero'>> = ['spark', 'muscle', 'fox', 'turtle'];
 
@@ -14,16 +14,16 @@ const CHAR_PITCH: Record<Exclude<CharId, 'hero'>, number> = {
 
 const EASTER_EGG_LINES: Record<Exclude<CharId, 'hero'>, string> = {
   spark: '“别戳了！再戳 2 年期限也不会变长，快点开始玩吧！”',
-  muscle: '“喂！手别抖，我这根杠杆钢丝经不起你这么戳！”',
+  muscle: '“喂！手别抖，我这借来的筹码经不起你这么戳！”',
   fox: '“别点我了，我手机都要被你点出涨停板幻觉了……”',
   turtle: '“茶都洒啦～急什么，慢慢来比较快。”',
 };
 
-interface Scene0Props {
-  onStart: () => void;
+interface Act0Props {
+  onNext: () => void;
 }
 
-export function Scene0Opening({ onStart }: Scene0Props) {
+export function Act0BlindQuiz({ onNext }: Act0Props) {
   const [poked, setPoked] = useState<Exclude<CharId, 'hero'> | null>(null);
   const [streakCount, setStreakCount] = useState(0);
   const [isEasterEgg, setIsEasterEgg] = useState(false);
@@ -42,9 +42,7 @@ export function Scene0Opening({ onStart }: Scene0Props) {
     if (triggeredEgg) {
       sound.playPop(CHAR_PITCH[id] * 1.35);
       setShakingId(null);
-      window.requestAnimationFrame(() => {
-        setShakingId(id);
-      });
+      window.requestAnimationFrame(() => setShakingId(id));
       window.setTimeout(() => {
         setShakingId((curr) => (curr === id ? null : curr));
       }, 320);
@@ -55,17 +53,16 @@ export function Scene0Opening({ onStart }: Scene0Props) {
 
   return (
     <div>
-      <div className="stage-canvas weather-sunny" style={{ textAlign: 'center', padding: '32px 18px 24px' }}>
+      <div className="stage-canvas weather-sunny" style={{ textAlign: 'center', padding: '30px 18px 22px' }}>
         <CoinBurst burstKey={burstKey} count={isEasterEgg ? 8 : 5} />
 
         <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(30px, 7.5vw, 48px)', lineHeight: 1.18, letterSpacing: '-0.02em' }}>
           你到底有没有资本
         </h1>
-        <p style={{ margin: '0 auto 22px', maxWidth: 440, fontSize: 16, color: 'var(--ink-soft)', fontWeight: 600 }}>
+        <p style={{ margin: '0 auto 20px', maxWidth: 440, fontSize: 15.5, color: 'var(--ink-soft)', fontWeight: 600 }}>
           一堆砖头摆在空地上不叫房子，一堆钱躺在账户里也不叫资本
         </p>
 
-        {/* Unified minimalist bean cast */}
         <div
           style={{
             display: 'flex',
@@ -127,9 +124,7 @@ export function Scene0Opening({ onStart }: Scene0Props) {
 
       <div className="narrative-deck">
         <p className="subtitle-text">
-          有钱，和有资本，其实是完全不同的两回事。
-          <br />
-          亲手做完这几个小实验，<strong>看看普通人的钱，如何真正变成资本。</strong>
+          你手里的钱，离真正的<strong>「有效资本」</strong>还有几步？
         </p>
         <div className="action-row">
           <button
@@ -138,7 +133,7 @@ export function Scene0Opening({ onStart }: Scene0Props) {
             style={{ fontSize: 17, padding: '13px 34px' }}
             onClick={() => {
               sound.playStart();
-              onStart();
+              onNext();
             }}
           >
             ▶ 开始玩
