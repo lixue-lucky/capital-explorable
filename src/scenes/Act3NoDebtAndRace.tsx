@@ -108,27 +108,19 @@ export function Act3NoDebtAndRace({ onNext }: Act3Props) {
   const currentSnapshot = raceFrames[month];
   const isStormMonth = TEN_YEAR_SERIES[month] <= 0.82;
 
-  const chartW = 300;
-  const chartH = 114;
-  const maxVal = 235_000;
-  const xAt = (m: number) => Number(((m / 120) * chartW).toFixed(1));
+  const chartW = 560;
+  const chartH = 136;
+  const padX = 14;
+  const maxVal = 240_000;
+  const xAt = (m: number) => Number((padX + (m / 120) * (chartW - padX * 2)).toFixed(1));
   const yAt = (val: number) =>
-    Number((chartH - (Math.max(0, Math.min(maxVal, val)) / maxVal) * (chartH - 14) - 6).toFixed(1));
+    Number((chartH - (Math.max(0, Math.min(maxVal, val)) / maxVal) * (chartH - 20) - 8).toFixed(1));
 
   const buildPolyline = (actorId: CharActorId, endM: number) => {
     const pts: string[] = [];
     for (let m = 0; m <= endM; m++) {
       const snap = raceFrames[m].find((r) => r.id === actorId)!;
       pts.push(`${xAt(m)},${yAt(snap.equity)}`);
-    }
-    return pts.join(' ');
-  };
-
-  const buildMissedTrail = () => {
-    if (month <= 18) return '';
-    const pts: string[] = [];
-    for (let m = 18; m <= month; m++) {
-      pts.push(`${xAt(m)},${yAt(Math.round(100_000 * TEN_YEAR_SERIES[m]))}`);
     }
     return pts.join(' ');
   };
@@ -184,50 +176,84 @@ export function Act3NoDebtAndRace({ onNext }: Act3Props) {
                 background: 'var(--paper)',
                 border: '1.8px solid var(--ink-border)',
                 borderRadius: 12,
-                padding: '6px 8px 4px',
+                padding: '8px 10px 6px',
                 marginBottom: 8,
               }}
             >
-              <svg viewBox={`0 0 ${chartW} ${chartH}`} style={{ width: '100%', height: 110, display: 'block' }}>
+              <svg viewBox={`0 0 ${chartW} ${chartH}`} style={{ width: '100%', height: 'auto', maxHeight: 152, display: 'block' }}>
+                {/* Initial ¥100k baseline */}
                 <line
-                  x1={0}
+                  x1={padX}
                   y1={yAt(100_000)}
-                  x2={chartW}
+                  x2={chartW - padX}
                   y2={yAt(100_000)}
                   stroke="rgba(43,40,38,0.22)"
-                  strokeWidth="1"
-                  strokeDasharray="3 3"
+                  strokeWidth="1.2"
+                  strokeDasharray="4 4"
                 />
-                {month > 18 && (
-                  <polyline
-                    fill="none"
-                    stroke="rgba(100,93,86,0.5)"
-                    strokeWidth="2"
-                    strokeDasharray="4 3"
-                    points={buildMissedTrail()}
-                  />
+                <text
+                  x={chartW - padX - 2}
+                  y={yAt(100_000) - 6}
+                  fontSize="10"
+                  fontWeight="700"
+                  textAnchor="end"
+                  fill="#645D56"
+                >
+                  ¥10万起跑线
+                </text>
+
+                {/* Month 18 crash vertical marker once passed */}
+                {month >= 18 && (
+                  <g>
+                    <line
+                      x1={xAt(18)}
+                      y1={8}
+                      x2={xAt(18)}
+                      y2={chartH - 6}
+                      stroke="rgba(214,69,58,0.28)"
+                      strokeWidth="1.2"
+                      strokeDasharray="3 3"
+                    />
+                    <text x={xAt(18) + 4} y={18} fontSize="9.5" fontWeight="800" fill="#D6453A">
+                      第18月 -32%大跌
+                    </text>
+                  </g>
                 )}
+
                 {(['muscle', 'spark', 'fox', 'turtle'] as CharActorId[]).map((id) => {
                   const snap = currentSnapshot.find((r) => r.id === id)!;
                   const activeEnd = snap.exitMonth !== null ? Math.min(month, snap.exitMonth) : month;
                   return (
                     <g key={id}>
+                      {/* Flat dashed frozen line after premature exit so missed-gain gap is unmistakable */}
+                      {snap.exitMonth !== null && month > snap.exitMonth && (
+                        <line
+                          x1={xAt(snap.exitMonth)}
+                          y1={yAt(snap.equity)}
+                          x2={xAt(month)}
+                          y2={yAt(snap.equity)}
+                          stroke={LINE_COLORS[id]}
+                          strokeWidth="1.6"
+                          strokeDasharray="5 4"
+                          opacity="0.48"
+                        />
+                      )}
                       <polyline
                         fill="none"
                         stroke={LINE_COLORS[id]}
-                        strokeWidth={id === 'turtle' ? 3 : 2.1}
+                        strokeWidth={id === 'turtle' ? 3.4 : 2.3}
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        opacity={snap.out ? 0.65 : 1}
+                        opacity={snap.out ? 0.72 : 1}
                         points={buildPolyline(id, activeEnd)}
                       />
                       <circle
                         cx={xAt(activeEnd)}
                         cy={yAt(snap.equity)}
-                        r={id === 'turtle' ? 4.2 : 3.4}
+                        r={id === 'turtle' ? 5 : 4}
                         fill={LINE_COLORS[id]}
                         stroke="#2B2826"
-                        strokeWidth="1.2"
+                        strokeWidth="1.4"
                       />
                     </g>
                   );
@@ -278,7 +304,7 @@ export function Act3NoDebtAndRace({ onNext }: Act3Props) {
             </div>
 
             <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--ink-soft)', textAlign: 'center' }}>
-              * 灰虚线代表半路下车后错过的涨幅；长期持有同样要选靠谱好资产，烂公司死扛一样会缩水。
+              * 水平虚线代表半路被迫离场后原地定格；长期持有同样要选靠谱好资产，烂公司死扛一样会缩水。
             </div>
           </div>
 
